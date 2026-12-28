@@ -16,7 +16,13 @@ PINNED = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
 USES_LINE = re.compile(r"^\s*(?:-\s*)?uses:\s*(\S+)(.*)$")
 VERSION_COMMENT = re.compile(r"^\s+# v\d+\.\d+\.\d+$")
 PIP_INSTALL = re.compile(r"\bpip3?\s+install\b")
-LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
+LINK = re.compile(r"\]\(([^)\s]+)\)")
+FENCE = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
+CITATION = re.compile(
+    r"\b(?:FIPS \d+(?:-\d+)?|IR \d+|SP \d+-\d+\w*|CSWP \d+(?:-\w+)?|RFC \d+|EO \d+"
+    r"|M-\d\d-\d\d|CNSA \d\.\d)\b"
+)
+THREAT_STATES = {"Tested", "Planned", "Not covered"}
 PR_REFERENCE = re.compile(r"(?<![\w/&])#\d+\b|/pull/\d+|\bPR\s*#?\d+\b", re.IGNORECASE)
 
 # The only write permissions any job may hold.
@@ -121,12 +127,59 @@ def check_markdown(path: Path, root: Path) -> list[str]:
         f"{name}: refers to a pull request number ({match[0]})"
         for match in PR_REFERENCE.finditer(text)
     ]
-    for target in LINK.findall(text):
-        if re.match(r"[a-z]+:", target) or target.startswith("#"):
+    for target in links(text):
+        if re.match(r"[a-z]+:", target):
             continue
-        if not (path.parent / target.split("#")[0]).exists():
+        file, _, anchor = target.partition("#")
+        page = path.parent / file if file else path
+        if not page.exists():
             found.append(f"{name}: broken link to {target}")
+        elif anchor and anchor not in heading_anchors(page.read_text(encoding="utf-8")):
+            found.append(f"{name}: no heading for {target}")
     return found
+
+
+def links(text: str) -> list[str]:
+    return LINK.findall(FENCE.sub("", text))
+
+
+def heading_anchors(text: str) -> set[str]:
+    """Anchors GitHub gives to headings. Repeated headings are not numbered here."""
+    headings = re.findall(r"^#+ (.+)$", FENCE.sub("", text), re.MULTILINE)
+    return {re.sub(r"[^\w\- ]", "", h.lower()).strip().replace(" ", "-") for h in headings}
+
+
+def table_rows(text: str) -> list[list[str]]:
+    lines = [line for line in text.splitlines() if line.startswith("|")]
+    return [[cell.strip() for cell in line.strip("|").split("|")] for line in lines]
+
+
+def check_citations(name: str, text: str, sources: str) -> list[str]:
+    listed = {row[0] for row in table_rows(sources)}
+    return [
+        f"{name}: {citation} is not listed in docs/sources.md"
+        for citation in sorted(set(CITATION.findall(text)) - listed)
+    ]
+
+
+def check_threat_model(text: str) -> list[str]:
+    rows = [row for row in table_rows(text) if re.fullmatch(r"[A-Z]\d+", row[0])]
+    if not rows:
+        return ["threat model: no threats found"]
+    found = []
+    for row in rows:
+        threat, state, evidence = row[0], row[3], row[4]
+        if state not in THREAT_STATES:
+            found.append(f"threat model: {threat} has unknown state {state!r}")
+        if state == "Tested" and not re.search(r"\]\(\.\./(tests|tools)/", evidence):
+            found.append(f"threat model: {threat} is Tested but links to no test or tool")
+        if state != "Tested" and links(evidence):
+            found.append(f"threat model: {threat} is {state} but links to evidence")
+    return found
+
+
+def markdown_files(root: Path) -> list[Path]:
+    return sorted([*root.glob("*.md"), *root.glob("docs/**/*.md")])
 
 
 def check_repository(root: Path) -> list[str]:
@@ -142,8 +195,14 @@ def check_repository(root: Path) -> list[str]:
     found += check_dependabot((github / "dependabot.yml").read_text(encoding="utf-8"))
     for path in sorted((root / "requirements").glob("*.txt")):
         found += check_requirements(path.name, path.read_text(encoding="utf-8"))
-    for path in sorted([*root.glob("*.md"), *root.glob("docs/**/*.md")]):
+    sources = root / "docs/sources.md"
+    for path in markdown_files(root):
         found += check_markdown(path, root)
+        if path != sources:
+            name = path.relative_to(root).as_posix()
+            text = path.read_text(encoding="utf-8")
+            found += check_citations(name, text, sources.read_text(encoding="utf-8"))
+    found += check_threat_model((root / "docs/threat-model.md").read_text(encoding="utf-8"))
     return found
 
 

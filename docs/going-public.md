@@ -53,5 +53,9 @@ Run these as the repository owner, with the `gh` CLI signed in.
      The jobs read the repository's visibility from the event, and this has not
      been tested for scheduled runs.
 
-7. Remove the "not active until public" labels from [README.md](../README.md),
+7. Empty the `PRIVATE_FOR_NOW` list in
+   [tools/check_links.py](../tools/check_links.py), so that CI checks the links
+   to this repository too.
+
+8. Remove the "not active until public" labels from [README.md](../README.md),
    [SECURITY.md](../SECURITY.md), the two workflows and this page.

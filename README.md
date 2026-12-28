@@ -9,15 +9,18 @@ A reference kit showing how an organisation finds its quantum-vulnerable
 cryptography, prioritises what to migrate, and proves that a migration worked.
 It is about architecture and evidence, not cryptography research.
 
-**Status:** foundation only. The repository's own checks work. The scanner,
+**Status:** foundation, threat model and first decisions. The scanner,
 prioritisation and TLS demo are not built yet.
+
+Start with the [threat model](docs/threat-model.md) and the
+[architecture decisions](docs/adr/README.md).
 
 ## What is planned
 
 | Part | State |
 |---|---|
 | Repository foundation and hardened CI | Built |
-| Threat model and architecture decisions | Planned |
+| Threat model and architecture decisions | Built |
 | Sample estate with planted cryptography | Planned |
 | Scanner producing a CycloneDX CBOM and a coverage report | Planned |
 | Risk prioritisation | Planned |
@@ -43,6 +46,9 @@ established tool such as [CBOMkit](https://github.com/cbomkit/cbomkit) or simila
 | The gate is green only when every CI job succeeded | Tested on every pull request | [tools/gate.py](tools/gate.py), [tests/test_gate.py](tests/test_gate.py) |
 | Gitleaks reports a planted fake token | Tested on every pull request, for one token type | [tools/gitleaks_selftest.sh](tools/gitleaks_selftest.sh) |
 | The history contains no secrets | Scanned, not proven. Gitleaks finds known patterns only | [CI workflow](.github/workflows/ci.yml) |
+| Cited standards match their publisher's page and are not marked withdrawn | Tested on every pull request, for sources read directly. Pages that do not answer are reported as "could not check" | [docs/sources.md](docs/sources.md), [tools/check_links.py](tools/check_links.py) |
+| Links work, inside and outside the repository | Tested on every pull request, with the same limit. Links to this repository on GitHub cannot be checked while it is private | [tests/test_check_links.py](tests/test_check_links.py) |
+| The repository contains no home-made cryptography | Guarded, not proven. The check covers Python and a short list of signs | [tools/no_homemade_crypto.py](tools/no_homemade_crypto.py) |
 | Dependabot waits 7 days before proposing a version | Setting is checked; Dependabot's behaviour is not tested. Security updates do not wait | [.github/dependabot.yml](.github/dependabot.yml) |
 | Branch ruleset, CodeQL, Scorecard and private reporting | **Not active until public**, and not tested. The CodeQL and Scorecard badges show no result until then | [docs/going-public.md](docs/going-public.md) |
 
@@ -56,7 +62,8 @@ offline here and also makes online checks in CI.
 python3.13 -m venv .venv && . .venv/bin/activate
 pip install --require-hashes --only-binary :all: --no-deps -r requirements/dev.txt
 ruff check . && ruff format --check .
-python tools/repo_policy.py && pytest
+python tools/repo_policy.py && python tools/no_homemade_crypto.py && pytest
+python tools/check_links.py
 shellcheck tools/*.sh
 zizmor --offline --strict-collection .github
 tools/fetch_tool.sh actionlint .venv/bin && actionlint
@@ -69,7 +76,7 @@ tools/gitleaks_selftest.sh .venv/bin/gitleaks && gitleaks git --redact .
 | Path | Contents |
 |---|---|
 | [.github/](.github) | Workflows, Dependabot settings and the branch ruleset |
-| [docs/](docs) | Documentation |
+| [docs/](docs) | Threat model, decision records, sources and the going-public checklist |
 | [requirements/](requirements) | Pinned and hashed Python tools |
 | [tests/](tests) | Tests |
 | [tools/](tools) | Scripts that check the repository itself |

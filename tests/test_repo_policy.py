@@ -107,7 +107,45 @@ def test_pull_request_reference_is_reported(tmp_path, text):
 
 def test_broken_link_is_reported_and_good_links_pass(tmp_path):
     page = tmp_path / "page.md"
-    page.write_text("[self](page.md) [web](https://example.com) [top](#top)", encoding="utf-8")
+    page.write_text(
+        "# Top\n[self](page.md) [web](https://example.com) [top](#top)", encoding="utf-8"
+    )
     assert repo_policy.check_markdown(page, tmp_path) == []
     page.write_text("[gone](missing.md)", encoding="utf-8")
     assert repo_policy.check_markdown(page, tmp_path)
+
+
+def test_missing_heading_and_badge_link_are_reported(tmp_path):
+    page = tmp_path / "page.md"
+    page.write_text("## What is tested\n[a](#what-is-tested) [b](page.md#gone)", encoding="utf-8")
+    assert repo_policy.check_markdown(page, tmp_path) == ["page.md: no heading for page.md#gone"]
+    page.write_text("[![badge](https://example.com/b.svg)](missing.md)", encoding="utf-8")
+    assert repo_policy.check_markdown(page, tmp_path)
+
+
+SOURCES = "| ID | Title |\n|---|---|\n| FIPS 203 | A |\n| CSWP 39-upd1 | B |\n"
+
+
+@pytest.mark.parametrize("text", ["FIPS 204", "CSWP 39 says", "SP 800-57", "RFC 1", "CNSA 2.0"])
+def test_unlisted_standard_is_reported(text):
+    assert repo_policy.check_citations("page.md", text, SOURCES)
+
+
+def test_listed_standard_passes():
+    assert repo_policy.check_citations("page.md", "FIPS 203, CSWP 39-upd1", SOURCES) == []
+
+
+@pytest.mark.parametrize(
+    ("row", "ok"),
+    [
+        ("| K1 | t | r | Tested | [x](../tests/x.py) |", True),
+        ("| K1 | t | r | Planned | None yet |", True),
+        ("| K1 | t | r | Tested | None yet |", False),
+        ("| K1 | t | r | Tested | [adr](adr/0001.md) |", False),
+        ("| K1 | t | r | Planned | [x](../tests/x.py) |", False),
+        ("| K1 | t | r | Mostly | None yet |", False),
+        ("no table", False),
+    ],
+)
+def test_threat_states_must_match_their_evidence(row, ok):
+    assert (repo_policy.check_threat_model(row) == []) is ok
