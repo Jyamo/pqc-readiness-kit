@@ -64,7 +64,8 @@ plants:
   - {id: P22, file: web/package.json, line: 5, match: jsonwebtoken, kind: dependency, algorithms: [], quantum_vulnerable: unknown, expect: partial, confidence: low, reason: A library is present. The file does not say which algorithms are used}
   - {id: P23, file: build/go.mod, line: 5, match: golang.org/x/crypto, kind: dependency, algorithms: [], quantum_vulnerable: unknown, expect: partial, confidence: low, reason: A library is present. The file does not say which algorithms are used}
   - {id: P24, file: batch/keystore.p12, generated: true, kind: keystore, algorithms: [RSA-2048], quantum_vulnerable: true, expect: partial, confidence: low, reason: The keystore is encrypted and the scanner has no password}
-  - {id: P25, file: legacy/nginx.conf, line: 5, match: "listen 443 ssl;", kind: config, algorithms: [], quantum_vulnerable: unknown, expect: partial, confidence: low, reason: TLS is on but no groups are set. The result depends on the installed OpenSSL}
+  - {id: P25, file: legacy/nginx.conf, line: 5, match: "listen 443 ssl;", kind: config, algorithms: [], quantum_vulnerable: unknown, expect: partial, confidence: low, reason: "TLS is on but no protocols, ciphers or groups are set. The result depends on the installed nginx and OpenSSL"}
+  - {id: P34, file: web/nginx.conf, line: 9, match: "ssl_protocols       TLSv1.2 TLSv1.3;", kind: config, algorithms: [], quantum_vulnerable: unknown, expect: partial, confidence: low, reason: "TLS 1.2 is allowed with no cipher list. The nginx default list includes static RSA, so it may be accepted alongside the groups in P09"}
 
   # Not expected to be noticed
   - {id: P26, file: orders/partner_keys.py, line: 12, match: "getattr(module, name + \"PrivateKey\").generate()", kind: source, algorithms: [X25519], quantum_vulnerable: true, expect: missed, reason: The algorithm is chosen at run time}

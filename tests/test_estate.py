@@ -147,6 +147,17 @@ def test_archive_portal_cipher_is_static_rsa():
     assert re.search(r"Kx=RSA\s+Au=RSA\s+Enc=AES\(256\)\s+Mac=SHA1", listed[0])
 
 
+def test_storefront_may_fall_back_to_static_rsa():
+    """P34: the storefront sets no ciphers, and nginx's own default list has static RSA."""
+    config = (ESTATE / PLANTS["P34"]["file"]).read_text(encoding="utf-8")
+    assert "TLSv1.2" in config
+    assert "ssl_ciphers" not in config
+    # NGX_DEFAULT_CIPHERS in nginx's src/http/modules/ngx_http_ssl_module.c
+    default = "HIGH:!aNULL:!MD5"
+    listed = run("openssl", "ciphers", "-v", "-s", "-tls1_2", default).decode()
+    assert re.search(r"Kx=RSA\s+Au=RSA", listed)
+
+
 def test_keystore_holds_the_listed_key_and_is_encrypted(estate):
     path = str(estate / PLANTS["P24"]["file"])
     key = run("openssl", "pkcs12", "-in", path, "-passin", "pass:sample-only", "-nodes", "-nocerts")
