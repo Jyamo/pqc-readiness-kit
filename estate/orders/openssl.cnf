@@ -1,0 +1,12 @@
+# TLS defaults for the orders service.
+openssl_conf = init
+
+[init]
+ssl_conf = ssl
+
+[ssl]
+system_default = tls
+
+[tls]
+MinProtocol = TLSv1.2
+Groups = P-384

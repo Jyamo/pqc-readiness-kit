@@ -9,11 +9,12 @@ A reference kit showing how an organisation finds its quantum-vulnerable
 cryptography, prioritises what to migrate, and proves that a migration worked.
 It is about architecture and evidence, not cryptography research.
 
-**Status:** foundation, threat model and first decisions. The scanner,
-prioritisation and TLS demo are not built yet.
+**Status:** foundation, threat model, first decisions and sample estate. The
+scanner, prioritisation and TLS demo are not built yet.
 
-Start with the [threat model](docs/threat-model.md) and the
-[architecture decisions](docs/adr/README.md).
+Start with the [threat model](docs/threat-model.md), the
+[architecture decisions](docs/adr/README.md) and the
+[sample estate](estate/README.md).
 
 ## What is planned
 
@@ -21,7 +22,7 @@ Start with the [threat model](docs/threat-model.md) and the
 |---|---|
 | Repository foundation and hardened CI | Built |
 | Threat model and architecture decisions | Built |
-| Sample estate with planted cryptography | Planned |
+| Sample estate with planted cryptography | Built |
 | Scanner producing a CycloneDX CBOM and a coverage report | Planned |
 | Risk prioritisation | Planned |
 | Hybrid post-quantum TLS demo | Planned |
@@ -48,13 +49,16 @@ established tool such as [CBOMkit](https://github.com/cbomkit/cbomkit) or simila
 | The history contains no secrets | Scanned, not proven. Gitleaks finds known patterns only | [CI workflow](.github/workflows/ci.yml) |
 | Cited standards match their publisher's page and are not marked withdrawn | Tested on every pull request, for sources read directly. Pages that do not answer are reported as "could not check" | [docs/sources.md](docs/sources.md), [tools/check_links.py](tools/check_links.py) |
 | Links work, inside and outside the repository | Tested on every pull request, with the same limit. Links to this repository on GitHub cannot be checked while it is private | [tests/test_check_links.py](tests/test_check_links.py) |
+| The sample estate contains what its ground truth says | Tested on every pull request, without the scanner. Configuration files are checked by text only and never loaded | [estate/ground-truth.yaml](estate/ground-truth.yaml), [tests/test_estate.py](tests/test_estate.py) |
 | The repository contains no home-made cryptography | Guarded, not proven. The check covers Python and a short list of signs | [tools/no_homemade_crypto.py](tools/no_homemade_crypto.py) |
 | Dependabot waits 7 days before proposing a version | Setting is checked; Dependabot's behaviour is not tested. Security updates do not wait | [.github/dependabot.yml](.github/dependabot.yml) |
 | Branch ruleset, CodeQL, Scorecard and private reporting | **Not active until public**, and not tested. The CodeQL and Scorecard badges show no result until then | [docs/going-public.md](docs/going-public.md) |
 
 ## Run the checks
 
-You need Linux on x86-64, Python 3.13 and ShellCheck. The commands match
+You need Linux on x86-64, Python 3.13, ShellCheck and OpenSSL. Go, Java and Node
+run three of the planted samples; without them those tests are skipped here, but
+CI fails if one is missing. The commands match
 [the CI workflow](.github/workflows/ci.yml), apart from Zizmor, which runs
 offline here and also makes online checks in CI.
 
@@ -76,6 +80,7 @@ tools/gitleaks_selftest.sh .venv/bin/gitleaks && gitleaks git --redact .
 | Path | Contents |
 |---|---|
 | [.github/](.github) | Workflows, Dependabot settings and the branch ruleset |
+| [estate/](estate) | Sample estate with planted cryptography and its ground truth |
 | [docs/](docs) | Threat model, decision records, sources and the going-public checklist |
 | [requirements/](requirements) | Pinned and hashed Python tools |
 | [tests/](tests) | Tests |

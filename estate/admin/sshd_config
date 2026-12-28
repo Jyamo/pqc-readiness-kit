@@ -1,0 +1,5 @@
+# Administration host.
+Port 22
+PasswordAuthentication no
+KexAlgorithms curve25519-sha256,ecdh-sha2-nistp256,diffie-hellman-group14-sha256
+HostKeyAlgorithms rsa-sha2-512

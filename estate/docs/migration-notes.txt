@@ -1,0 +1,3 @@
+We plan to stop using RSA and ECDSA certificates. X25519 comes first.
+A certificate file starts with -----BEGIN CERTIFICATE----- and ends with
+-----END CERTIFICATE-----.

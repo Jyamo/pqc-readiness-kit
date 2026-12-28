@@ -33,7 +33,7 @@ FUNCTION_NAMES = {
     "scalar_mult",
     "sub_bytes",
 }
-FOLDERS = ("src", "tools", "tests")
+FOLDERS = ("src", "tools", "tests", "estate")
 # These two files must contain the patterns in order to look for them.
 EXEMPT = {"tools/no_homemade_crypto.py", "tests/test_no_homemade_crypto.py"}
 

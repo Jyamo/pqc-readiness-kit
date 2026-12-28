@@ -179,7 +179,7 @@ def check_threat_model(text: str) -> list[str]:
 
 
 def markdown_files(root: Path) -> list[Path]:
-    return sorted([*root.glob("*.md"), *root.glob("docs/**/*.md")])
+    return sorted([*root.glob("*.md"), *root.glob("docs/**/*.md"), *root.glob("estate/**/*.md")])
 
 
 def check_repository(root: Path) -> list[str]:

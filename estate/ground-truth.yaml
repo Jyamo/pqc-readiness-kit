@@ -1,0 +1,88 @@
+# What is really in the sample estate, written before the scanner exists.
+#
+# algorithms: the truth, whatever the scanner can see
+# reported: only where the scanner is expected to see less than the truth
+# expect:
+#   found    the scanner must report every algorithm (or "reported", if given)
+#   partial  the scanner must report the file, and say that it does not know more
+#   missed   the scanner is not expected to notice. If it ever does, this file
+#            and the published coverage must change
+# confidence: how sure the scanner may claim to be when it reports the item
+# quantum_vulnerable: whether a large quantum computer could break the
+#   public-key algorithm. Symmetric ciphers and hashes are listed as false
+# generated: made by tools/prepare_estate.py and never committed
+
+plants:
+  # Certificates, requests and keys
+  - {id: P01, file: web/certs/storefront.crt, kind: certificate, algorithms: [RSA-2048], use: signature, quantum_vulnerable: true, expect: found, confidence: high}
+  - {id: P02, file: orders/certs/orders.crt, kind: certificate, algorithms: [EC-P-256], use: signature, quantum_vulnerable: true, expect: found, confidence: high}
+  - {id: P03, file: archive/archive.csr, kind: certificate-request, algorithms: [RSA-3072], use: signature, quantum_vulnerable: true, expect: found, confidence: high}
+  - {id: P04, file: admin/authorized_keys, line: 2, match: ssh-rsa, kind: ssh-public-key, algorithms: [RSA-3072], use: signature, quantum_vulnerable: true, expect: found, confidence: high}
+  - {id: P05, file: admin/authorized_keys, line: 3, match: ssh-ed25519, kind: ssh-public-key, algorithms: [Ed25519], use: signature, quantum_vulnerable: true, expect: found, confidence: high}
+  - {id: P06, file: partner/release-signing.pub, kind: public-key, algorithms: [ML-DSA-65], use: signature, quantum_vulnerable: false, expect: found, confidence: high}
+  - {id: P07, file: batch/legacy-batch.key, generated: true, kind: private-key, algorithms: [RSA-2048], use: unknown, quantum_vulnerable: true, expect: found, confidence: high}
+  - {id: P08, file: batch/partner-upload.key, generated: true, kind: private-key, algorithms: [EC-P-384], use: unknown, quantum_vulnerable: true, expect: found, confidence: high}
+
+  # Configuration
+  - {id: P09, file: web/nginx.conf, line: 11, match: "ssl_ecdh_curve      X25519:prime256v1;", kind: config, algorithms: [X25519, EC-P-256], use: key-establishment, quantum_vulnerable: true, expect: found, confidence: high}
+  - {id: P10, file: partner/nginx.conf, line: 10, match: "ssl_ecdh_curve      X25519MLKEM768;", kind: config, algorithms: [X25519MLKEM768], use: key-establishment, quantum_vulnerable: false, expect: found, confidence: high}
+  - {id: P11, file: admin/sshd_config, line: 4, match: "KexAlgorithms curve25519-sha256,ecdh-sha2-nistp256", kind: config, algorithms: [X25519, EC-P-256], use: key-establishment, quantum_vulnerable: true, expect: found, confidence: high}
+  - {id: P12, file: admin/sshd_config, line: 5, match: "HostKeyAlgorithms rsa-sha2-512", kind: config, algorithms: [RSA], use: signature, quantum_vulnerable: true, expect: found, confidence: high}
+  - {id: P13, file: orders/openssl.cnf, line: 12, match: "Groups = P-384", kind: config, algorithms: [EC-P-384], use: key-establishment, quantum_vulnerable: true, expect: found, confidence: high}
+  - {id: P31, file: admin/sshd_config, line: 4, match: diffie-hellman-group14-sha256, kind: config, algorithms: [FFDH-2048], use: key-establishment, quantum_vulnerable: true, expect: found, confidence: high}
+  - id: P32
+    file: archive/nginx.conf
+    line: 10
+    match: "ssl_ciphers         AES256-SHA;"
+    kind: config
+    algorithms: [RSA]
+    use: key-establishment
+    quantum_vulnerable: true
+    expect: found
+    confidence: high
+    note: >-
+      Highest harvest-now-decrypt-later case in the estate. Static RSA key
+      exchange has no forward secrecy, so all recorded traffic falls to the one
+      server key. Key exchange groups play no part here, so a missing group
+      setting must not be reported as well.
+  - {id: P33, file: archive/nginx.conf, line: 10, match: AES256-SHA, kind: config, algorithms: [AES-256-CBC, HMAC-SHA-1], use: encryption, quantum_vulnerable: false, expect: found, confidence: high}
+
+  # Python source
+  - {id: P14, file: orders/tokens.py, line: 8, match: "ec.generate_private_key(ec.SECP256R1())", kind: source, algorithms: [EC-P-256], use: signature, quantum_vulnerable: true, expect: found, confidence: high}
+  - {id: P15, file: archive/backup.py, line: 11, match: "rsa.generate_private_key(public_exponent=65537, key_size=3072)", kind: source, algorithms: [RSA-3072], use: key-establishment, quantum_vulnerable: true, expect: found, confidence: high}
+  - {id: P16, file: archive/backup.py, line: 15, match: "AESGCM.generate_key(bit_length=256)", kind: source, algorithms: [AES-256-GCM], use: encryption, quantum_vulnerable: false, expect: found, confidence: high}
+  - {id: P17, file: orders/tokens.py, line: 12, match: "hashes.SHA256()", kind: source, algorithms: [SHA-256], use: hash, quantum_vulnerable: false, expect: found, confidence: high}
+  - {id: P30, file: archive/backup.py, line: 19, match: "hashes.SHA256()", kind: source, algorithms: [SHA-256], use: hash, quantum_vulnerable: false, expect: found, confidence: high}
+
+  # Source in other languages, matched by pattern only
+  - {id: P18, file: build/sign.go, line: 14, match: "ecdsa.GenerateKey(elliptic.P384(), rand.Reader)", kind: source, algorithms: [EC-P-384], use: signature, quantum_vulnerable: true, expect: found, confidence: low}
+  - {id: P19, file: build/Release.java, line: 7, match: 'KeyPairGenerator.getInstance("RSA")', kind: source, algorithms: [RSA-4096], reported: [RSA], use: signature, quantum_vulnerable: true, expect: found, confidence: low}
+  - {id: P20, file: web/session.js, line: 4, match: 'generateKeyPairSync("rsa"', kind: source, algorithms: [RSA-2048], reported: [RSA], use: signature, quantum_vulnerable: true, expect: found, confidence: low}
+
+  # Something is there, but not what
+  - {id: P21, file: orders/requirements.txt, line: 1, match: pycryptodome, kind: dependency, algorithms: [], quantum_vulnerable: unknown, expect: partial, confidence: low, reason: A library is present. The file does not say which algorithms are used}
+  - {id: P22, file: web/package.json, line: 5, match: jsonwebtoken, kind: dependency, algorithms: [], quantum_vulnerable: unknown, expect: partial, confidence: low, reason: A library is present. The file does not say which algorithms are used}
+  - {id: P23, file: build/go.mod, line: 5, match: golang.org/x/crypto, kind: dependency, algorithms: [], quantum_vulnerable: unknown, expect: partial, confidence: low, reason: A library is present. The file does not say which algorithms are used}
+  - {id: P24, file: batch/keystore.p12, generated: true, kind: keystore, algorithms: [RSA-2048], quantum_vulnerable: true, expect: partial, confidence: low, reason: The keystore is encrypted and the scanner has no password}
+  - {id: P25, file: legacy/nginx.conf, line: 5, match: "listen 443 ssl;", kind: config, algorithms: [], quantum_vulnerable: unknown, expect: partial, confidence: low, reason: "TLS is on but no protocols, ciphers or groups are set. The result depends on the installed nginx and OpenSSL"}
+  - {id: P34, file: web/nginx.conf, line: 9, match: "ssl_protocols       TLSv1.2 TLSv1.3;", kind: config, algorithms: [], quantum_vulnerable: unknown, expect: partial, confidence: low, reason: "TLS 1.2 is allowed with no cipher list. The nginx default list includes static RSA, so it may be accepted alongside the groups in P09"}
+
+  # Not expected to be noticed
+  - {id: P26, file: orders/partner_keys.py, line: 12, match: "getattr(module, name + \"PrivateKey\").generate()", kind: source, algorithms: [X25519], quantum_vulnerable: true, expect: missed, reason: The algorithm is chosen at run time}
+  - {id: P27, file: batch/tokens.pyc, generated: true, kind: compiled, algorithms: [EC-P-256], quantum_vulnerable: true, expect: missed, reason: Compiled code is not analysed}
+  - {id: P28, file: archive/2019-records.bin, generated: true, kind: encrypted-data, algorithms: [RSA-2048], quantum_vulnerable: true, expect: missed, reason: Encrypted data files are not analysed}
+  - {id: P29, file: release/signing.yaml, line: 3, match: "kms://example-key-service/release-signing", kind: key-service, algorithms: [], quantum_vulnerable: unknown, expect: missed, reason: The key and its algorithm exist only in the key service}
+
+# These look like cryptography and are not. The scanner must stay silent.
+decoys:
+  - {id: D01, file: web/nginx.conf, line: 10, match: "# ssl_ecdh_curve secp384r1;", mentions: [EC], reason: Commented-out setting}
+  - {id: D02, file: docs/migration-notes.txt, mentions: [RSA, EC, X25519], reason: Prose}
+  - {id: D03, file: web/certs/placeholder.crt, mentions: [], reason: Certificate markers around plain text}
+  - {id: D04, file: archive/reports.py, mentions: [RSA], reason: Names and strings only}
+  - {id: D05, file: web/labels.js, mentions: [RSA, EC], reason: A comment and labels}
+
+# Known gaps that this estate does not plant.
+not_planted:
+  - {what: Home-made cryptography, reason: ADR 0003 forbids writing any}
+  - {what: "Firmware, hardware security modules and hosted services", reason: They cannot be represented by files in a repository}
+  - {what: Live TLS endpoints, reason: They need a running server. They are added with the scanner}
