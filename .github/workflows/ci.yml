@@ -66,8 +66,31 @@ jobs:
           python -m pip install --require-hashes --only-binary :all: --no-deps -r requirements/dev.txt
       - name: Repository policy
         run: python tools/repo_policy.py
+      - name: No home-made cryptography
+        run: python tools/no_homemade_crypto.py
       - name: Tests
         run: pytest
+
+  # Opens every external link and compares cited standards with their
+  # publishers' pages. Pages that do not answer are listed, not failed.
+  links:
+    name: links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install hash-checked tools
+        run: |
+          python -m pip install --require-hashes --only-binary :all: --no-deps -r requirements/dev.txt
+      - name: Check links and sources
+        run: python tools/check_links.py
 
   secrets:
     name: secrets
@@ -92,7 +115,7 @@ jobs:
   gate:
     name: gate
     if: always()
-    needs: [lint, test, secrets]
+    needs: [lint, test, links, secrets]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
