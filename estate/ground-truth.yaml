@@ -29,6 +29,23 @@ plants:
   - {id: P11, file: admin/sshd_config, line: 4, match: "KexAlgorithms curve25519-sha256,ecdh-sha2-nistp256", kind: config, algorithms: [X25519, EC-P-256], use: key-establishment, quantum_vulnerable: true, expect: found, confidence: high}
   - {id: P12, file: admin/sshd_config, line: 5, match: "HostKeyAlgorithms rsa-sha2-512", kind: config, algorithms: [RSA], use: signature, quantum_vulnerable: true, expect: found, confidence: high}
   - {id: P13, file: orders/openssl.cnf, line: 12, match: "Groups = P-384", kind: config, algorithms: [EC-P-384], use: key-establishment, quantum_vulnerable: true, expect: found, confidence: high}
+  - {id: P31, file: admin/sshd_config, line: 4, match: diffie-hellman-group14-sha256, kind: config, algorithms: [FFDH-2048], use: key-establishment, quantum_vulnerable: true, expect: found, confidence: high}
+  - id: P32
+    file: archive/nginx.conf
+    line: 10
+    match: "ssl_ciphers         AES256-SHA;"
+    kind: config
+    algorithms: [RSA]
+    use: key-establishment
+    quantum_vulnerable: true
+    expect: found
+    confidence: high
+    note: >-
+      Highest harvest-now-decrypt-later case in the estate. Static RSA key
+      exchange has no forward secrecy, so all recorded traffic falls to the one
+      server key. Key exchange groups play no part here, so a missing group
+      setting must not be reported as well.
+  - {id: P33, file: archive/nginx.conf, line: 10, match: AES256-SHA, kind: config, algorithms: [AES-256-CBC, HMAC-SHA-1], use: encryption, quantum_vulnerable: false, expect: found, confidence: high}
 
   # Python source
   - {id: P14, file: orders/tokens.py, line: 8, match: "ec.generate_private_key(ec.SECP256R1())", kind: source, algorithms: [EC-P-256], use: signature, quantum_vulnerable: true, expect: found, confidence: high}

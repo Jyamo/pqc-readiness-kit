@@ -8,7 +8,7 @@ belongs to a real organisation, and nothing here is safe to copy.
 |---|---|
 | `web/` | Public shop |
 | `orders/` | Order service |
-| `archive/` | Customer records kept for decades |
+| `archive/` | Customer records kept for decades, and an old portal to read them |
 | `admin/` | Administration host |
 | `partner/` | Partner gateway, already moved to hybrid key exchange |
 | `legacy/` | Old intranet that relies on defaults |
@@ -31,6 +31,7 @@ The file also lists known gaps that this estate does not plant.
 
 - OpenSSL reads each certificate, request and key.
 - Each planted program is run, and OpenSSL reads the key it creates.
+- OpenSSL confirms that the archive portal's cipher uses static RSA key exchange.
 - Each listed line must hold the listed text.
 - Every file must be listed, and a file may not mention an algorithm family that
   its entry leaves out.

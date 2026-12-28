@@ -27,6 +27,7 @@ NOT_SAMPLES = {"ground-truth.yaml", "README.md"}
 FAMILIES = {
     "RSA": r"\brsa|RSA",
     "EC": r"\bECDH?(?:SA)?\b|\becdsa\b|\bec\.|elliptic|prime256v1|nistp|secp\d|SECP|\bP-\d{3}\b",
+    "DH": r"(?i)diffie-hellman|ffdh|dhparam|\bdhe?\b",
     "X25519": r"(?i)x25519|curve25519",
     "Ed25519": r"(?i)ed25519",
     "AES": r"AES",
@@ -133,6 +134,17 @@ def test_ml_dsa_key(estate):
     text = run("openssl", "asn1parse", "-in", str(estate / PLANTS["P06"]["file"])).decode()
     assert "2.16.840.1.101.3.4.3.18" in text or "ML-DSA-65" in text
     assert re.search(r"l=1953 prim: BIT STRING", text)
+
+
+def test_archive_portal_cipher_is_static_rsa():
+    """P32 and P33: OpenSSL itself says what the configured cipher does."""
+    line = PLANTS["P32"]["line"] - 1
+    lines = (ESTATE / PLANTS["P32"]["file"]).read_text(encoding="utf-8").splitlines()
+    cipher = lines[line].split()[1].rstrip(";")
+    listed = run("openssl", "ciphers", "-v", "-s", "-tls1_2", cipher).decode().splitlines()
+    assert len(listed) == 1
+    # Kx=RSA is key transport under the server key. Ephemeral suites say ECDH or DH.
+    assert re.search(r"Kx=RSA\s+Au=RSA\s+Enc=AES\(256\)\s+Mac=SHA1", listed[0])
 
 
 def test_keystore_holds_the_listed_key_and_is_encrypted(estate):
