@@ -1,0 +1,6 @@
+# Tools used by CI. Regenerate dev.txt after editing:
+#   pip-compile --generate-hashes --strip-extras --output-file=requirements/dev.txt requirements/dev.in
+pytest==9.2.0
+pyyaml==6.0.5
+ruff==0.17.8
+zizmor==1.33.1

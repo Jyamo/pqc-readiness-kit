@@ -1,9 +1,90 @@
 # pqc-readiness-kit
 
+[![CI](https://github.com/Jyamo/pqc-readiness-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Jyamo/pqc-readiness-kit/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Jyamo/pqc-readiness-kit/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Jyamo/pqc-readiness-kit/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Jyamo/pqc-readiness-kit/badge)](https://scorecard.dev/viewer/?uri=github.com/Jyamo/pqc-readiness-kit)
+[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
+
 A reference kit showing how an organisation finds its quantum-vulnerable
 cryptography, prioritises what to migrate, and proves that a migration worked.
 It is about architecture and evidence, not cryptography research.
 
-**Status:** being set up. Nothing here is usable yet.
+**Status:** foundation only. The repository's own checks work. The scanner,
+prioritisation and TLS demo are not built yet.
 
-Licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE).
+## What is planned
+
+| Part | State |
+|---|---|
+| Repository foundation and hardened CI | Built |
+| Threat model and architecture decisions | Planned |
+| Sample estate with planted cryptography | Planned |
+| Scanner producing a CycloneDX CBOM and a coverage report | Planned |
+| Risk prioritisation | Planned |
+| Hybrid post-quantum TLS demo | Planned |
+| Migration playbook and standards crosswalk | Planned |
+
+**About the scanner:** it will be small on purpose. It exists to show the
+approach and to be honest about what it covers. For a production estate, use an
+established tool such as [CBOMkit](https://github.com/cbomkit/cbomkit) or similar.
+
+## Ground rules
+
+- No home-made cryptography. Only well-established libraries are used.
+- No real secrets, paid services or production endpoints.
+- The sample estate is generic and fictional.
+- Every claim is tested or labelled as not tested.
+
+## Honest labels
+
+| Claim | Label | Evidence |
+|---|---|---|
+| Actions are pinned, tokens are read-only by default and pip installs are hash-checked | Tested on every pull request | [tools/repo_policy.py](tools/repo_policy.py), [tests/test_repo_policy.py](tests/test_repo_policy.py) |
+| The gate is green only when every CI job succeeded | Tested on every pull request | [tools/gate.py](tools/gate.py), [tests/test_gate.py](tests/test_gate.py) |
+| Gitleaks reports a planted fake token | Tested on every pull request, for one token type | [tools/gitleaks_selftest.sh](tools/gitleaks_selftest.sh) |
+| The history contains no secrets | Scanned, not proven. Gitleaks finds known patterns only | [CI workflow](.github/workflows/ci.yml) |
+| Dependabot waits 7 days before proposing a version | Setting is checked; Dependabot's behaviour is not tested. Security updates do not wait | [.github/dependabot.yml](.github/dependabot.yml) |
+| Branch ruleset, CodeQL, Scorecard and private reporting | **Not active until public**, and not tested. The CodeQL and Scorecard badges show no result until then | [docs/going-public.md](docs/going-public.md) |
+
+## Run the checks
+
+You need Linux on x86-64, Python 3.13 and ShellCheck. The commands match
+[the CI workflow](.github/workflows/ci.yml), apart from Zizmor, which runs
+offline here and also makes online checks in CI.
+
+```bash
+python3.13 -m venv .venv && . .venv/bin/activate
+pip install --require-hashes --only-binary :all: --no-deps -r requirements/dev.txt
+ruff check . && ruff format --check .
+python tools/repo_policy.py && pytest
+shellcheck tools/*.sh
+zizmor --offline --strict-collection .github
+tools/fetch_tool.sh actionlint .venv/bin && actionlint
+tools/fetch_tool.sh gitleaks .venv/bin
+tools/gitleaks_selftest.sh .venv/bin/gitleaks && gitleaks git --redact .
+```
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| [.github/](.github) | Workflows, Dependabot settings and the branch ruleset |
+| [docs/](docs) | Documentation |
+| [requirements/](requirements) | Pinned and hashed Python tools |
+| [tests/](tests) | Tests |
+| [tools/](tools) | Scripts that check the repository itself |
+
+Kit code will live in `src/`, separate from the repository's own tooling.
+
+## How this was built
+
+Designed and decided by James Musiitwa. Drafted by Claude Code. Reviewed by a
+second AI.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
+
+## Licence
+
+[Apache-2.0](LICENSE). Copyright 2026 James Musiitwa. See [NOTICE](NOTICE).
