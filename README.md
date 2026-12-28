@@ -35,7 +35,7 @@ established tool such as [CBOMkit](https://github.com/cbomkit/cbomkit) or simila
 - The sample estate is generic and fictional.
 - Every claim is tested or labelled as not tested.
 
-## Honest labels
+## What is tested
 
 | Claim | Label | Evidence |
 |---|---|---|
@@ -78,8 +78,21 @@ Kit code will live in `src/`, separate from the repository's own tooling.
 
 ## How this was built
 
-Designed and decided by James Musiitwa. Drafted by Claude Code. Reviewed by a
-second AI.
+- **Designed and decided by me.** I set the threat model, the controls and the
+  rules for proof.
+- **Drafted by AI.** Claude Code wrote most of the code, tests and docs to that
+  design, and is named as co-author.
+- **Reviewed by a second AI.** A separate Claude session reviewed each step
+  before merge. It is the same family of model, so this is a second look, not an
+  independent audit.
+
+Nothing here should be believed because of who wrote it. The repository contains
+no independent human audit.
+
+## Honest labels
+
+Built from scratch on personal time with open-source tools. Not affiliated with,
+or derived from, any employer's systems or code.
 
 ## Security
 
