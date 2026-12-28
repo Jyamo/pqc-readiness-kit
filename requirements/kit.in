@@ -1,0 +1,4 @@
+# Libraries the kit itself needs. Regenerate kit.txt after editing:
+#   pip-compile --generate-hashes --strip-extras --output-file=requirements/kit.txt requirements/kit.in
+cryptography==51.0.1
+cyclonedx-python-lib[json-validation]==11.14.0

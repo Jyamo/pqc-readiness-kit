@@ -7,3 +7,4 @@ Each record states one decision, why it was made, and what evidence exists.
 | [0001](0001-prioritise-harvest-now-decrypt-later.md) | Protect long-lived secrets from harvest-now-decrypt-later first | Accepted |
 | [0002](0002-crypto-agility.md) | Keep algorithm choices in configuration, and make the old choice refusable | Accepted |
 | [0003](0003-no-home-made-cryptography.md) | Never implement cryptography | Accepted |
+| [0004](0004-small-scanner.md) | Build a small scanner, and test it against planted findings | Accepted |

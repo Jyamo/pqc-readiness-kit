@@ -69,7 +69,32 @@ jobs:
       - name: No home-made cryptography
         run: python tools/no_homemade_crypto.py
       - name: Tests
-        run: pytest
+        run: pytest -m "not tls"
+
+  # Starts TLS servers on the runner itself and probes them. Nothing outside the
+  # runner is contacted, apart from downloading OpenSSL's source.
+  tls:
+    name: tls
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install hash-checked tools
+        run: |
+          python -m pip install --require-hashes --only-binary :all: --no-deps -r requirements/dev.txt
+      - name: Build OpenSSL 3.5 from its pinned source
+        run: tools/build_openssl.sh "$RUNNER_TEMP/openssl"
+      - name: Probe live TLS endpoints
+        env:
+          OPENSSL35: ${{ runner.temp }}/openssl/bin/openssl
+        run: pytest -m tls
 
   # Opens every external link and compares cited standards with their
   # publishers' pages. Pages that do not answer are listed, not failed.
@@ -115,7 +140,7 @@ jobs:
   gate:
     name: gate
     if: always()
-    needs: [lint, test, links, secrets]
+    needs: [lint, test, tls, links, secrets]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

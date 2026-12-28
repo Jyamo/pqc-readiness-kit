@@ -9,12 +9,12 @@ A reference kit showing how an organisation finds its quantum-vulnerable
 cryptography, prioritises what to migrate, and proves that a migration worked.
 It is about architecture and evidence, not cryptography research.
 
-**Status:** foundation, threat model, first decisions and sample estate. The
-scanner, prioritisation and TLS demo are not built yet.
+**Status:** foundation, threat model, first decisions, sample estate and
+scanner. Prioritisation and the TLS demo are not built yet.
 
 Start with the [threat model](docs/threat-model.md), the
-[architecture decisions](docs/adr/README.md) and the
-[sample estate](estate/README.md).
+[architecture decisions](docs/adr/README.md), the
+[sample estate](estate/README.md) and the [scanner](docs/scanner.md).
 
 ## What is planned
 
@@ -23,13 +23,13 @@ Start with the [threat model](docs/threat-model.md), the
 | Repository foundation and hardened CI | Built |
 | Threat model and architecture decisions | Built |
 | Sample estate with planted cryptography | Built |
-| Scanner producing a CycloneDX CBOM and a coverage report | Planned |
+| Scanner producing a CycloneDX CBOM and a coverage report | Built |
 | Risk prioritisation | Planned |
 | Hybrid post-quantum TLS demo | Planned |
 | Migration playbook and standards crosswalk | Planned |
 
-**About the scanner:** it will be small on purpose. It exists to show the
-approach and to be honest about what it covers. For a production estate, use an
+**About the scanner:** it is small on purpose. It exists to show the approach
+and to be honest about [what it finds and misses](docs/coverage.md). For a production estate, use an
 established tool such as [CBOMkit](https://github.com/cbomkit/cbomkit) or similar.
 
 ## Ground rules
@@ -50,6 +50,10 @@ established tool such as [CBOMkit](https://github.com/cbomkit/cbomkit) or simila
 | Cited standards match their publisher's page and are not marked withdrawn | Tested on every pull request, for sources read directly. Pages that do not answer are reported as "could not check" | [docs/sources.md](docs/sources.md), [tools/check_links.py](tools/check_links.py) |
 | Links work, inside and outside the repository | Tested on every pull request, with the same limit. Links to this repository on GitHub cannot be checked while it is private | [tests/test_check_links.py](tests/test_check_links.py) |
 | The sample estate contains what its ground truth says | Tested on every pull request, without the scanner. Configuration files are checked by text only and never loaded | [estate/ground-truth.yaml](estate/ground-truth.yaml), [tests/test_estate.py](tests/test_estate.py) |
+| The scanner reports exactly what the ground truth expects, including what it misses | Tested on every pull request, on our own small sample. This is not a detection rate | [docs/coverage.md](docs/coverage.md), [tests/test_coverage.py](tests/test_coverage.py) |
+| Scanned files are never run, and hostile files do not stop a scan | Tested on every pull request, for a set of hostile files | [tests/test_scan_safety.py](tests/test_scan_safety.py) |
+| The TLS probe tells hybrid, classical and static RSA key exchange apart | Tested on every pull request, against local OpenSSL test servers only | [tests/test_tls_probe.py](tests/test_tls_probe.py) |
+| The CBOM follows the CycloneDX 1.7 schema | Tested on every pull request. Import into other tools is not tested | [tests/test_scan_safety.py](tests/test_scan_safety.py) |
 | The repository contains no home-made cryptography | Guarded, not proven. The check covers Python and a short list of signs | [tools/no_homemade_crypto.py](tools/no_homemade_crypto.py) |
 | Dependabot waits 7 days before proposing a version | Setting is checked; Dependabot's behaviour is not tested. Security updates do not wait | [.github/dependabot.yml](.github/dependabot.yml) |
 | Branch ruleset, CodeQL, Scorecard and private reporting | **Not active until public**, and not tested. The CodeQL and Scorecard badges show no result until then | [docs/going-public.md](docs/going-public.md) |
@@ -58,7 +62,8 @@ established tool such as [CBOMkit](https://github.com/cbomkit/cbomkit) or simila
 
 You need Linux on x86-64, Python 3.13, ShellCheck and OpenSSL. Go, Java and Node
 run three of the planted samples; without them those tests are skipped here, but
-CI fails if one is missing. The commands match
+CI fails if one is missing. Building OpenSSL 3.5 needs a C compiler, Perl and
+Make, and takes a few minutes at most. The commands match
 [the CI workflow](.github/workflows/ci.yml), apart from Zizmor, which runs
 offline here and also makes online checks in CI.
 
@@ -70,6 +75,8 @@ python tools/repo_policy.py && python tools/no_homemade_crypto.py && pytest
 python tools/check_links.py
 shellcheck tools/*.sh
 zizmor --offline --strict-collection .github
+tools/build_openssl.sh "$PWD/.venv/openssl"
+OPENSSL35=.venv/openssl/bin/openssl pytest -m tls
 tools/fetch_tool.sh actionlint .venv/bin && actionlint
 tools/fetch_tool.sh gitleaks .venv/bin
 tools/gitleaks_selftest.sh .venv/bin/gitleaks && gitleaks git --redact .
@@ -81,12 +88,11 @@ tools/gitleaks_selftest.sh .venv/bin/gitleaks && gitleaks git --redact .
 |---|---|
 | [.github/](.github) | Workflows, Dependabot settings and the branch ruleset |
 | [estate/](estate) | Sample estate with planted cryptography and its ground truth |
-| [docs/](docs) | Threat model, decision records, sources and the going-public checklist |
-| [requirements/](requirements) | Pinned and hashed Python tools |
+| [docs/](docs) | Threat model, decision records, scanner guide, coverage, sources and the going-public checklist |
+| [requirements/](requirements) | Pinned and hashed Python packages |
+| [src/](src) | The scanner |
 | [tests/](tests) | Tests |
-| [tools/](tools) | Scripts that check the repository itself |
-
-Kit code will live in `src/`, separate from the repository's own tooling.
+| [tools/](tools) | Scripts that check the repository, build OpenSSL and generate the coverage page |
 
 ## How this was built
 
