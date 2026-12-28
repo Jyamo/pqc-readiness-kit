@@ -1,0 +1,3 @@
+# The sample estate contains weak and outdated choices on purpose.
+paths-ignore:
+  - estate

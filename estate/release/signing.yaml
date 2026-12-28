@@ -1,0 +1,3 @@
+# Packages are signed by a key held in a managed key service.
+service: package-signing
+key: kms://example-key-service/release-signing
