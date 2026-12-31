@@ -26,6 +26,11 @@ corrections for a future revision. The August 2024 editions remain current.
 CSWP 39-upd1 replaced the original December 2025 paper, which NIST withdrew on
 June 29, 2026.
 
+**The dates in IR 8547 may change soon.** On December 3, 2026, NIST said it will
+release a revised and more aggressive deprecation timeline
+([NIST statement](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security)).
+Until then, IR 8547 is the current edition.
+
 ## Cited through another source
 
 These were not read directly. What this repository says about them comes from

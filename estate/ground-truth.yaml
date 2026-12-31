@@ -1,7 +1,8 @@
-# What is really in the sample estate, written before the scanner exists.
+# What is really in the sample estate. Written before the scanner, which must
+# match it exactly. See "Changes made after the scanner" in README.md.
 #
 # algorithms: the truth, whatever the scanner can see
-# reported: only where the scanner is expected to see less than the truth
+# reported, reported_use: only where the scanner is expected to see less than the truth
 # expect:
 #   found    the scanner must report every algorithm (or "reported", if given)
 #   partial  the scanner must report the file, and say that it does not know more
@@ -56,8 +57,8 @@ plants:
 
   # Source in other languages, matched by pattern only
   - {id: P18, file: build/sign.go, line: 14, match: "ecdsa.GenerateKey(elliptic.P384(), rand.Reader)", kind: source, algorithms: [EC-P-384], use: signature, quantum_vulnerable: true, expect: found, confidence: low}
-  - {id: P19, file: build/Release.java, line: 7, match: 'KeyPairGenerator.getInstance("RSA")', kind: source, algorithms: [RSA-4096], reported: [RSA], use: signature, quantum_vulnerable: true, expect: found, confidence: low}
-  - {id: P20, file: web/session.js, line: 4, match: 'generateKeyPairSync("rsa"', kind: source, algorithms: [RSA-2048], reported: [RSA], use: signature, quantum_vulnerable: true, expect: found, confidence: low}
+  - {id: P19, file: build/Release.java, line: 7, match: 'KeyPairGenerator.getInstance("RSA")', kind: source, algorithms: [RSA-4096], reported: [RSA], use: signature, reported_use: unknown, quantum_vulnerable: true, expect: found, confidence: low}
+  - {id: P20, file: web/session.js, line: 4, match: 'generateKeyPairSync("rsa"', kind: source, algorithms: [RSA-2048], reported: [RSA], use: signature, reported_use: unknown, quantum_vulnerable: true, expect: found, confidence: low}
 
   # Something is there, but not what
   - {id: P21, file: orders/requirements.txt, line: 1, match: pycryptodome, kind: dependency, algorithms: [], quantum_vulnerable: unknown, expect: partial, confidence: low, reason: A library is present. The file does not say which algorithms are used}
@@ -85,4 +86,29 @@ decoys:
 not_planted:
   - {what: Home-made cryptography, reason: ADR 0003 forbids writing any}
   - {what: "Firmware, hardware security modules and hosted services", reason: They cannot be represented by files in a repository}
-  - {what: Live TLS endpoints, reason: They need a running server. They are added with the scanner}
+
+# Live servers, started on this machine by tests/test_tls_probe.py. They stand in
+# for the nginx servers, using OpenSSL's test server with the same settings.
+# options: how the server is started
+# accepts: what the probe must report, and nothing else
+endpoints:
+  - id: E01
+    stands_for: web/nginx.conf
+    certificate: RSA-2048
+    options: [-groups, "X25519:P-256"]
+    accepts:
+      - {offer: "classical, TLS 1.3", algorithm: X25519, quantum_vulnerable: true}
+      - {offer: "ephemeral, TLS 1.2", algorithm: X25519, quantum_vulnerable: true}
+      - {offer: "static RSA, TLS 1.2", algorithm: RSA, quantum_vulnerable: true}
+  - id: E02
+    stands_for: partner/nginx.conf
+    certificate: EC-P-256
+    options: [-tls1_3, -groups, X25519MLKEM768]
+    accepts:
+      - {offer: "hybrid, TLS 1.3", algorithm: X25519MLKEM768, quantum_vulnerable: false}
+  - id: E03
+    stands_for: archive/nginx.conf
+    certificate: RSA-2048
+    options: [-tls1_2, -cipher, AES256-SHA]
+    accepts:
+      - {offer: "static RSA, TLS 1.2", algorithm: RSA, quantum_vulnerable: true}

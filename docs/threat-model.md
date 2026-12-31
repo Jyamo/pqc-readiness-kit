@@ -45,10 +45,10 @@ and the ways this kit itself could mislead or cause harm.
 
 | ID | Threat | Response | State | Evidence |
 |---|---|---|---|---|
-| K1 | The scanner misses cryptography and its report is read as complete | Publish what it cannot find, and test the misses as well as the finds | Planned | None yet |
-| K2 | A scanned file attacks the scanner | Parse files only. Never import or run them. Limit their size | Planned | None yet |
-| K3 | The scanner probes systems without permission | Connect to loopback only, unless the user names a target | Planned | None yet |
-| K4 | The inventory shows an attacker where the weak points are | Never write key material to a report. Tell users to treat reports as confidential | Planned | None yet |
+| K1 | The scanner misses cryptography and its report is read as complete | [Publish what it cannot find](coverage.md), and test the misses as well as the finds. The sample is small and planted by us, so this is not a detection rate | Tested | [test_coverage.py](../tests/test_coverage.py) |
+| K2 | A scanned file attacks the scanner | Parse files only. Never import, run or decrypt them. Limit their size. Tests cover a set of hostile files, not every possible one | Tested | [test_scan_safety.py](../tests/test_scan_safety.py) |
+| K3 | The scanner probes systems without permission | Connect to this machine only, unless the user adds `--allow-remote` | Tested | [test_tls_probe.py](../tests/test_tls_probe.py) |
+| K4 | The inventory shows an attacker where the weak points are | Never write key material to a report. Tell users to treat reports as confidential | Tested | [test_scan_safety.py](../tests/test_scan_safety.py) |
 | K5 | A secret is committed | Gitleaks scans the full history, after proving it catches a planted fake token. It finds known patterns only | Tested | [gitleaks_selftest.sh](../tools/gitleaks_selftest.sh) |
 | K6 | A dependency or CI action is replaced with a malicious one | Pins by hash or commit, and a 7-day delay on version updates. This does not show that a pinned version is safe | Tested | [test_repo_policy.py](../tests/test_repo_policy.py) |
 | K7 | Guidance rests on a withdrawn or replaced standard | CI compares each source with its publisher's page | Tested | [test_check_links.py](../tests/test_check_links.py) |

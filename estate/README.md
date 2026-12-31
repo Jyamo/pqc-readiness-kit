@@ -25,6 +25,16 @@ other way round. Decoys look like cryptography and must not be reported.
 
 The file also lists known gaps that this estate does not plant.
 
+### Changes made after the scanner
+
+Changing the pass mark to suit the scanner would defeat its purpose, so every
+such change is listed here.
+
+- **P19 and P20:** `reported_use: unknown` was added. A pattern can see that Java
+  or JavaScript code creates an RSA key, but not what the key is for. The real
+  use is still recorded.
+- **Endpoints E01 to E03** were added with the TLS probe.
+
 ## How the ground truth is checked
 
 [tests/test_estate.py](../tests/test_estate.py) checks it without the scanner:
