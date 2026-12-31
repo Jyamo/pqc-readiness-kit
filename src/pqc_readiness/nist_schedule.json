@@ -1,0 +1,180 @@
+{
+  "source": "https://csrc.nist.gov/csrc/media/Projects/crypto-transitions/data/crypto-status.json",
+  "rows": {
+    "key-establishment/RSA-PKCS1v1.5": [
+      {
+        "status": "disallowed"
+      }
+    ],
+    "key-establishment/RSA-OAEP": [
+      {
+        "status": "acceptable",
+        "until": "2028-12-31"
+      },
+      {
+        "status": "deprecated",
+        "from": "2029-01-01",
+        "until": "2032-12-31"
+      },
+      {
+        "status": "disallowed",
+        "from": "2033-01-01"
+      }
+    ],
+    "key-establishment/RSA-small": [
+      {
+        "status": "disallowed"
+      }
+    ],
+    "key-establishment/EC-P-256": [
+      {
+        "status": "deprecated",
+        "until": "2027-12-31"
+      },
+      {
+        "status": "disallowed",
+        "from": "2028-01-01"
+      }
+    ],
+    "key-establishment/EC-P-384": [
+      {
+        "status": "acceptable",
+        "until": "2028-12-31"
+      },
+      {
+        "status": "deprecated",
+        "from": "2029-01-01",
+        "until": "2032-12-31"
+      },
+      {
+        "status": "disallowed",
+        "from": "2033-01-01"
+      }
+    ],
+    "key-establishment/EC-P-521": [
+      {
+        "status": "acceptable",
+        "until": "2028-12-31"
+      },
+      {
+        "status": "deprecated",
+        "from": "2029-01-01",
+        "until": "2032-12-31"
+      },
+      {
+        "status": "disallowed",
+        "from": "2033-01-01"
+      }
+    ],
+    "key-establishment/FFDH": [
+      {
+        "status": "acceptable",
+        "until": "2028-12-31"
+      },
+      {
+        "status": "deprecated",
+        "from": "2029-01-01",
+        "until": "2032-12-31"
+      },
+      {
+        "status": "disallowed",
+        "from": "2033-01-01"
+      }
+    ],
+    "key-establishment/FFDH-small": [
+      {
+        "status": "disallowed"
+      }
+    ],
+    "signature/RSA": [
+      {
+        "status": "acceptable",
+        "until": "2028-12-31"
+      },
+      {
+        "status": "deprecated",
+        "from": "2029-01-01",
+        "until": "2032-12-31"
+      },
+      {
+        "status": "disallowed",
+        "from": "2033-01-01"
+      }
+    ],
+    "signature/RSA-small": [
+      {
+        "status": "disallowed"
+      }
+    ],
+    "signature/EC-P-256": [
+      {
+        "status": "deprecated",
+        "until": "2027-12-31"
+      },
+      {
+        "status": "disallowed",
+        "from": "2028-01-01"
+      }
+    ],
+    "signature/EC-P-384": [
+      {
+        "status": "acceptable",
+        "until": "2028-12-31"
+      },
+      {
+        "status": "deprecated",
+        "from": "2029-01-01",
+        "until": "2032-12-31"
+      },
+      {
+        "status": "disallowed",
+        "from": "2033-01-01"
+      }
+    ],
+    "signature/EC-P-521": [
+      {
+        "status": "acceptable",
+        "until": "2028-12-31"
+      },
+      {
+        "status": "deprecated",
+        "from": "2029-01-01",
+        "until": "2032-12-31"
+      },
+      {
+        "status": "disallowed",
+        "from": "2033-01-01"
+      }
+    ],
+    "signature/Ed25519": [
+      {
+        "status": "deprecated",
+        "until": "2027-12-31"
+      },
+      {
+        "status": "disallowed",
+        "from": "2028-01-01"
+      }
+    ],
+    "signature/Ed448": [
+      {
+        "status": "acceptable",
+        "until": "2028-12-31"
+      },
+      {
+        "status": "deprecated",
+        "from": "2029-01-01",
+        "until": "2032-12-31"
+      },
+      {
+        "status": "disallowed",
+        "from": "2033-01-01"
+      }
+    ],
+    "signature/DSA": [
+      {
+        "status": "disallowed"
+      }
+    ]
+  }
+}

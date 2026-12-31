@@ -116,6 +116,8 @@ jobs:
           python -m pip install --require-hashes --only-binary :all: --no-deps -r requirements/dev.txt
       - name: Check links and sources
         run: python tools/check_links.py
+      - name: Compare dates with NIST's transition schedule
+        run: python tools/nist_schedule.py --check
 
   secrets:
     name: secrets

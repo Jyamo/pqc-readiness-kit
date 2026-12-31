@@ -18,6 +18,9 @@ Short IDs and titles are used throughout. Explanations are in our own words.
 | IR 8547 | Transition to Post-Quantum Cryptography Standards | October 2026 | [CSRC](https://csrc.nist.gov/pubs/ir/8547/final) |
 | SP 800-227 | Recommendations for Key-Encapsulation Mechanisms | September 2025 | [CSRC](https://csrc.nist.gov/pubs/sp/800/227/final) |
 | CSWP 39-upd1 | Considerations for Achieving Crypto Agility: Strategies and Practices | includes updates as of 06-29-2026 | [CSRC](https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final) |
+| NIST transition schedule | Cryptographic Algorithm Transitions | Last Updated: December 30, 2026 | [CSRC](https://csrc.nist.gov/projects/crypto-transitions) |
+| NIST statement | NIST Statement on Implications of Recent Research on Cryptographic Security | December 3, 2026 | [NIST](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) |
+| Joint statement | USG Follow-Up Joint Statement on Post Quantum Cryptography | December 30, 2026 | [NIST](https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography) |
 | RFC 10024 | Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3 | August 2026 | [RFC Editor](https://www.rfc-editor.org/rfc/rfc10024.txt) |
 
 NIST's pages for FIPS 203 and FIPS 204 carry planning notes that list
@@ -26,10 +29,28 @@ corrections for a future revision. The August 2024 editions remain current.
 CSWP 39-upd1 replaced the original December 2025 paper, which NIST withdrew on
 June 29, 2026.
 
-**The dates in IR 8547 may change soon.** On December 3, 2026, NIST said it will
-release a revised and more aggressive deprecation timeline
-([NIST statement](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security)).
-Until then, IR 8547 is the current edition.
+## Current dates
+
+**The NIST transition schedule replaces the dates in IR 8547.** Use IR 8547 for
+its concepts only. The main dates are now:
+
+| When | What NIST says |
+|---|---|
+| Now | Elliptic curves smaller than 384 bits, including P-256 and Ed25519, are deprecated |
+| After 2027 | Those curves are disallowed, except to process data that is already protected |
+| After 2028 | Other quantum-vulnerable public-key algorithms, such as RSA and P-384, are deprecated |
+| After 2032 | Quantum-vulnerable public-key algorithms are planned to be disallowed |
+
+The joint statement comes from ODNI, ONCD, NSA, CISA and NIST. It names the
+algorithms to move first and says what to weigh when ranking systems.
+[How the ranking works](prioritisation.md) uses both.
+
+## Confidence in the post-quantum standards
+
+The NIST statement says that NIST assessed recent research and remains confident
+in its post-quantum standards. It does not describe the research. Hybrid key
+exchange is a hedge either way: X25519MLKEM768 is designed to stay secure as long
+as either part does (RFC 10024, section 3; IR 8547, section 3.2).
 
 ## Cited through another source
 
@@ -40,6 +61,15 @@ IR 8547.
 |---|---|---|
 | EO 14412 | Securing the Nation Against Advanced Cryptographic Attacks | June 22, 2026 |
 | M-26-15 | Execution of the Migration to Post-Quantum Cryptography | June 24, 2026 |
+
+## Not read directly
+
+These were not read when this list was made. Nothing in the kit depends on them.
+
+| What | Date | Why it is listed |
+|---|---|---|
+| NSA advisory, [Immediate Actions to Push Toward Post-Quantum](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF), and its [press release](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) | December 2, 2026 | Reported to urge owners of national security systems to speed up their move, starting with an inventory. NSA's site refused access. The joint statement, which NSA co-issued and which was read, points to this advisory for specific actions |
+| The research behind the NIST statement | November to December 2026 | The press reports theoretical weaknesses related to ML-KEM and ML-DSA that are not practical at the sizes in use. Neither the research nor its size limits were checked |
 
 ## Not used
 

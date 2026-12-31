@@ -37,7 +37,11 @@ key and the authentication key are usually different (IR 8547, section 3.1.3).
   temporary. A second migration may follow, which is why
   [ADR 0002](0002-crypto-agility.md) matters.
 
+- A quantum computer is not the only pressure. NIST and other US agencies now ask
+  for a faster move away from P-256 and similar curves because of new
+  mathematical results. [ADR 0005](0005-rank-by-rules.md) adds that to the ranking.
+
 ## Evidence
 
-Not tested yet. The ranking rules need tests when prioritisation is built, and
-the key exchange needs tests when the TLS demo is built.
+- [test_priorities.py](../../tests/test_priorities.py) covers the ranking rules.
+- The key exchange is not tested yet. It needs tests when the TLS demo is built.
