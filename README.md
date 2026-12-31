@@ -10,13 +10,15 @@ cryptography, prioritises what to migrate, and proves that a migration worked.
 It is about architecture and evidence, not cryptography research.
 
 **Status:** foundation, threat model, first decisions, sample estate, scanner,
-risk prioritisation and hybrid TLS demo. The migration playbook is not built yet.
+risk prioritisation, hybrid TLS demo, migration playbook and standards crosswalk.
+The closing guides are not written yet.
 
 Start with the [threat model](docs/threat-model.md), the
 [architecture decisions](docs/adr/README.md), the
 [sample estate](estate/README.md), the [scanner](docs/scanner.md),
-[how the ranking works](docs/prioritisation.md) and the
-[hybrid TLS demo](demo/README.md).
+[how the ranking works](docs/prioritisation.md), the
+[hybrid TLS demo](demo/README.md), the [migration playbook](docs/playbook.md) and
+the [standards crosswalk](docs/crosswalk.md).
 
 ## What is planned
 
@@ -28,7 +30,8 @@ Start with the [threat model](docs/threat-model.md), the
 | Scanner producing a CycloneDX CBOM and a coverage report | Built |
 | Risk prioritisation | Built |
 | Hybrid post-quantum TLS demo | Built |
-| Migration playbook and standards crosswalk | Planned |
+| Migration playbook and standards crosswalk | Built |
+| Brief for decision makers and guided demo | Planned |
 
 **About the scanner:** it is small on purpose. It exists to show the approach
 and to be honest about [what it finds and misses](docs/coverage.md). For a production estate, use an
@@ -60,6 +63,9 @@ established tool such as [CBOMkit](https://github.com/cbomkit/cbomkit) or simila
 | The dates used are NIST's current ones | Compared with NIST's published data on every pull request. If NIST does not answer, this is reported as "could not check" | [tools/nist_schedule.py](tools/nist_schedule.py), [tests/test_schedule.py](tests/test_schedule.py) |
 | Hybrid key exchange is really negotiated | Tested on every pull request from recorded bytes, with OpenSSL's test server and client only | [demo/README.md](demo/README.md), [tests/test_tls_demo.py](tests/test_tls_demo.py) |
 | Classical-only clients are refused when the policy requires hybrid | Tested on every pull request, for TLS 1.3 and TLS 1.2 clients. The same clients connect under the earlier policies, and a report-only step lists exactly those clients beforehand | [tests/test_tls_demo.py](tests/test_tls_demo.py) |
+| Rolling back from the strict policy restores the clients it cut off, and keeps hybrid for the rest | Tested on every pull request, for the demo server. The approvals and end dates in the playbook are a process and are not tested | [docs/playbook.md](docs/playbook.md), [tests/test_tls_demo.py](tests/test_tls_demo.py) |
+| Cited sections exist and carry the title given | Checked against the documents on every pull request. Whether our reading of them is right is not something a test can show | [docs/crosswalk.md](docs/crosswalk.md), [tools/crosswalk.py](tools/crosswalk.py) |
+| The kit meets a standard or control | **Not claimed.** The crosswalk shows how parts relate, not compliance | [docs/crosswalk.md](docs/crosswalk.md) |
 | Authentication is post-quantum | **No.** The demo's certificate is classical, and a test confirms it | [demo/README.md](demo/README.md) |
 | The repository contains no home-made cryptography | Guarded, not proven. The check covers Python and a short list of signs | [tools/no_homemade_crypto.py](tools/no_homemade_crypto.py) |
 | Dependabot waits 7 days before proposing a version | Setting is checked; Dependabot's behaviour is not tested. Security updates do not wait | [.github/dependabot.yml](.github/dependabot.yml) |
@@ -79,7 +85,8 @@ python3.13 -m venv .venv && . .venv/bin/activate
 pip install --require-hashes --only-binary :all: --no-deps -r requirements/dev.txt
 ruff check . && ruff format --check .
 python tools/repo_policy.py && python tools/no_homemade_crypto.py && pytest
-python tools/check_links.py && python tools/nist_schedule.py --check
+python tools/check_links.py && python tools/crosswalk.py
+python tools/nist_schedule.py --check
 shellcheck tools/*.sh
 zizmor --offline --strict-collection .github
 tools/build_openssl.sh "$PWD/.venv/openssl"
@@ -97,7 +104,7 @@ tools/gitleaks_selftest.sh .venv/bin/gitleaks && gitleaks git --redact .
 | [demo/](demo) | Hybrid TLS demo and its policy files |
 | [examples/](examples) | An example description of the systems to rank |
 | [estate/](estate) | Sample estate with planted cryptography and its ground truth |
-| [docs/](docs) | Threat model, decision records, scanner and ranking guides, coverage, sources and the going-public checklist |
+| [docs/](docs) | Threat model, decision records, playbook, crosswalk, scanner and ranking guides, coverage, sources and the going-public checklist |
 | [requirements/](requirements) | Pinned and hashed Python packages |
 | [src/](src) | The scanner and the ranking |
 | [tests/](tests) | Tests |

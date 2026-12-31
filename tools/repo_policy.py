@@ -178,6 +178,41 @@ def check_threat_model(text: str) -> list[str]:
     return found
 
 
+def check_crosswalk(text: str) -> list[str]:
+    """Every row links to a file, or says that it is not tested."""
+    guidance, frameworks = text.split("## Security frameworks")
+    rows = [row for row in table_rows(guidance) if row[0] != "Source" and row[0].strip("-")]
+    found = [] if rows else ["crosswalk: no rows found"]
+    for row in rows:
+        name, state, evidence = f"{row[0]} {row[1]}", row[3], row[4]
+        if state not in {"Tested", "Not tested", "Not covered"}:
+            found.append(f"crosswalk: {name} has unknown state {state!r}")
+        if (state == "Tested") != ("](../tests/" in evidence):
+            found.append(f"crosswalk: {name} is {state}, which does not match its evidence")
+    for row in table_rows(frameworks)[2:]:
+        if "](../tests/" not in row[-1]:
+            found.append(f"crosswalk: {row[0]} links to no test")
+    return found
+
+
+def check_playbook(text: str) -> list[str]:
+    steps = re.findall(r"^## (Step \d+)(.*?)(?=^## )", text, re.MULTILINE | re.DOTALL)
+    found = [] if steps else ["playbook: no steps found"]
+    for name, body in steps:
+        parts = dict(
+            re.findall(r"^- \*\*(.+?):\*\* (.*?)(?=^- |\Z)", body, re.MULTILINE | re.DOTALL)
+        )
+        found += [
+            f"playbook: {name} does not say {part!r}"
+            for part in ("Do", "Go on when", "Roll back", "Evidence")
+            if part not in parts
+        ]
+        evidence = parts.get("Evidence", "")
+        if not links(evidence) and "not tested" not in evidence.lower():
+            found.append(f"playbook: {name} has no evidence and does not say so")
+    return found
+
+
 def markdown_files(root: Path) -> list[Path]:
     folders = ("docs", "demo", "estate")
     nested = [path for folder in folders for path in root.glob(f"{folder}/**/*.md")]
@@ -204,7 +239,12 @@ def check_repository(root: Path) -> list[str]:
             name = path.relative_to(root).as_posix()
             text = path.read_text(encoding="utf-8")
             found += check_citations(name, text, sources.read_text(encoding="utf-8"))
-    found += check_threat_model((root / "docs/threat-model.md").read_text(encoding="utf-8"))
+    for page, check in {
+        "threat-model": check_threat_model,
+        "crosswalk": check_crosswalk,
+        "playbook": check_playbook,
+    }.items():
+        found += check((root / f"docs/{page}.md").read_text(encoding="utf-8"))
     return found
 
 

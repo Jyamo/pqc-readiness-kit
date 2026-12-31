@@ -130,6 +130,35 @@ def test_connection_that_was_already_refused_is_not_listed(results):
     assert not tls_demo.would_be_refused(results[AFTER, CLASSICAL])
 
 
+# The playbook: the path before, and the way back
+
+
+def test_hybrid_makes_the_first_message_larger_than_one_packet(results):
+    """The same client sends a classical offer first and a hybrid one after a retry."""
+    classical, hybrid = (o.size for o in wire.offers(results[DURING, CAUTIOUS].client_bytes))
+    assert classical < 1460 < hybrid
+    page = (tls_demo.HERE.parent / "docs/playbook.md").read_text(encoding="utf-8")
+    assert f"grows from {classical:,} to {hybrid:,} bytes" in " ".join(page.split())
+
+
+@pytest.fixture(scope="module")
+def rolled_back(openssl):
+    """One service, one certificate: enforce policy 3, then return to policy 2."""
+    return tls_demo.run_all(openssl, [tls_demo.REQUIRED, tls_demo.PREFERRED])
+
+
+def test_rolling_back_restores_the_clients_that_were_cut_off(rolled_back):
+    for client in REFUSED:
+        assert not rolled_back[AFTER, client].echoed
+        assert rolled_back[DURING, client].echoed
+
+
+@pytest.mark.parametrize("client", [MODERN, CAUTIOUS, STRICT])
+def test_rolling_back_to_policy_2_keeps_hybrid_and_policy_1_does_not(rolled_back, results, client):
+    assert exchange(rolled_back[DURING, client]) == HYBRID
+    assert exchange(results[BEFORE, client]) != HYBRID
+
+
 # The two mistakes
 
 
