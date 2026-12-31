@@ -62,14 +62,14 @@ show an attacker where the weak points are.
 
 ## Limits
 
+- An OpenSSL file that names only hybrid or post-quantum groups, without
+  `MinProtocol = TLSv1.3` in the same section, is reported as "TLS 1.2 still
+  allowed". Other ways to turn TLS 1.2 off, such as the `Protocol` setting, are not
+  recognised, so the warning can be wrong.
 - The algorithm lists are short. A name that is not in them is reported as
   unknown in settings, and is **not seen at all** in source code or manifests.
 - The use of an RSA or elliptic-curve key is inferred from other calls in the
   same Python file. It can be wrong.
-- An OpenSSL `Groups` line is read on its own. A file that names only a hybrid
-  group but still allows TLS 1.2 looks safe in the scan and is not. The probe
-  shows the difference, and [a test](../tests/test_tls_demo.py) keeps this limit
-  visible.
 - Files over 5 MB and symbolic links are skipped, and listed.
 - The probe reports what the server chose for each offer, not everything it
   accepts. TLS 1.1 and older are not tried.

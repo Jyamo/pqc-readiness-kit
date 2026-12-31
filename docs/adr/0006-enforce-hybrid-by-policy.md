@@ -17,15 +17,18 @@ because static RSA and finite-field Diffie-Hellman do not use that list.
    slash, so that the server asks for it even when the client offers X25519 first.
 3. A test for the policy must include clients that should be **refused**, and show
    that the same clients connect when the policy allows them.
-4. The result is read from recorded bytes. OpenSSL's own messages are compared with
+4. **Report before enforcing.** While policy 2 runs, each recorded connection that
+   used a classical group or TLS 1.2 is listed as "would be refused under policy 3".
+   Policy 3 follows once every client on that list has been dealt with.
+5. The result is read from recorded bytes. OpenSSL's own messages are compared with
    it, but are not the evidence.
-5. Certificates stay classical. Key establishment and authentication can move
+6. Certificates stay classical. Key establishment and authentication can move
    separately (IR 8547, section 3.1.3).
 
 ## Consequences
 
-- Policy 3 cuts off every client without hybrid support. An organisation must find
-  those clients while policy 2 is running.
+- Policy 3 cuts off every client without hybrid support. The
+  report in decision 4 finds them, but only if they connect while it runs.
 - The recorder reads only the unencrypted start of a connection. It implements no
   cryptography ([ADR 0003](0003-no-home-made-cryptography.md)).
 - SecP256r1MLKEM768 and SecP384r1MLKEM1024 also exist (RFC 10024). The demo does
@@ -34,6 +37,6 @@ because static RSA and finite-field Diffie-Hellman do not use that list.
 ## Evidence
 
 - [test_tls_demo.py](../../tests/test_tls_demo.py) runs every policy against every
-  client.
+  client, and compares the report with the clients that are really refused.
 - [test_wire.py](../../tests/test_wire.py) tests the reading of recorded bytes on
   its own.

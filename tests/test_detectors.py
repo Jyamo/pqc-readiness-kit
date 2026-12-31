@@ -138,6 +138,40 @@ def test_openssl_group_list_syntax(value):
     assert found == {(1, "EC-P-256", "key-establishment"), (1, "X25519", "key-establishment")}
 
 
+HYBRID_FOUND = (3, "X25519MLKEM768", "key-establishment")
+STILL_ALLOWED = (3, None, "unknown")
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "warned"),
+    [
+        ("", "", True),
+        ("MinProtocol = TLSv1.2", "", True),
+        ("MinProtocol = TLSv1.3", "", False),
+        ("", "MinProtocol = TLSv1.3", False),
+        ("", "minprotocol=TLSv1.3 # comment", False),
+        ("# MinProtocol = TLSv1.3", "", True),
+        ("", "[other]\nMinProtocol = TLSv1.3", True),
+        ("MinProtocol = TLSv1.3", "MinProtocol = TLSv1.2", True),
+        ("", "MinProtocol = tlsv1.3", True),
+    ],
+)
+def test_hybrid_groups_without_tls13_as_the_minimum(before, after, warned):
+    text = f"[policy]\n{before}\nGroups = X25519MLKEM768\n{after}\n"
+    found = config.detect("openssl.cnf", text.encode())
+    assert facts(found) == ({HYBRID_FOUND, STILL_ALLOWED} if warned else {HYBRID_FOUND})
+    details = [f.detail for f in found if not f.algorithm]
+    assert details == [config.TLS12_ALLOWED] * warned
+
+
+@pytest.mark.parametrize(
+    "groups", ["X25519MLKEM768/X25519", "P-384", "DEFAULT", "X25519MLKEM768:odd"]
+)
+def test_no_extra_warning_when_the_group_list_already_shows_the_problem(groups):
+    found = config.detect("openssl.cnf", f"Groups = {groups}".encode())
+    assert config.TLS12_ALLOWED not in {f.detail for f in found}
+
+
 # Keys
 
 

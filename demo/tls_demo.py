@@ -1,6 +1,7 @@
 """Show what each TLS policy accepts, using OpenSSL's test server and client.
 
 python demo/tls_demo.py --openssl <OpenSSL 3.5 or later>
+python demo/tls_demo.py --openssl <OpenSSL 3.5 or later> --report-only
 
 Everything runs on this machine, with a certificate made for the occasion. The
 server is always started with the same command. Only its policy file changes.
@@ -23,6 +24,7 @@ import wire
 
 HERE = Path(__file__).resolve().parent
 POLICIES = [*sorted(HERE.glob("policies/*.cnf")), *sorted(HERE.glob("mistakes/*.cnf"))]
+PREFERRED = HERE / "policies/2-hybrid-preferred.cnf"
 REQUIRED = HERE / "policies/3-hybrid-required.cnf"
 MESSAGE = "record me"
 GROUPS = {0x11EC: "X25519MLKEM768", 0x001D: "X25519", 0x0017: "P-256"}
@@ -183,12 +185,35 @@ def connect(openssl: Path, port: int, client: Client) -> Connection:
     )
 
 
-def run_all(openssl: Path) -> dict[tuple[str, str], Connection]:
+def would_be_refused(connection: Connection) -> bool:
+    """Judge one recorded connection against policy 3: hybrid group and TLS 1.3.
+
+    It asks what the connection used. Run it under policy 2, where a client that
+    supports hybrid always gets it. A connection that was already refused used nothing.
+    """
+    seen = wire.answer(connection.server_bytes)
+    if seen.alert is not None:
+        return False
+    return seen.version != 0x0304 or seen.group != wire.X25519MLKEM768
+
+
+def report(connections: dict[str, Connection]) -> str:
+    """List what policy 3 would refuse. Nothing is blocked."""
+    lines = [
+        f"- {name}: used {connection.result}. Would be refused under policy 3"
+        for name, connection in connections.items()
+        if would_be_refused(connection)
+    ]
+    summary = f"{len(lines)} of {len(connections)} connections would be refused under policy 3."
+    return "\n".join([*lines, "", summary] if lines else [summary])
+
+
+def run_all(openssl: Path, policies: list[Path] = POLICIES) -> dict[tuple[str, str], Connection]:
     results = {}
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
         make_certificate(openssl, folder)
-        for policy in POLICIES:
+        for policy in policies:
             with server(openssl, folder, policy) as port:
                 for client in CLIENTS:
                     results[policy.stem, client.name] = connect(openssl, port, client)
@@ -208,6 +233,11 @@ def table(results: dict[tuple[str, str], Connection]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--openssl", type=Path, required=True, help="OpenSSL 3.5 or later")
+    parser.add_argument(
+        "--report-only",
+        action="store_true",
+        help="run policy 2 and list the connections that policy 3 would refuse",
+    )
     options = parser.parse_args()
     version = subprocess.run(  # noqa: S603 - fixed arguments, no shell
         [options.openssl, "list", "-tls1_3", "-tls-groups"],
@@ -219,7 +249,11 @@ def main() -> int:
     if "X25519MLKEM768" not in version.stdout:
         print("error: this OpenSSL has no X25519MLKEM768. Use 3.5 or later", file=sys.stderr)
         return 2
-    print(table(run_all(options.openssl)))
+    if options.report_only:
+        results = run_all(options.openssl, [PREFERRED])
+        print(report({name: connection for (_, name), connection in results.items()}))
+    else:
+        print(table(run_all(options.openssl)))
     return 0
 
 

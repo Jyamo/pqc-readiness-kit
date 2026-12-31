@@ -46,10 +46,40 @@ file differs.
   [group tuples](https://docs.openssl.org/3.5/man3/SSL_CTX_set1_curves/).
 - **[groups-only](mistakes/groups-only.cnf):** the group list looks strict, but TLS 1.2
   clients still connect with finite-field Diffie-Hellman or static RSA, which do
-  not use that list. Requiring TLS 1.3 closes the gap.
+  not use that list. Requiring TLS 1.3 closes the gap. The kit's scanner warns about
+  this file.
 
 "After a retry" means that the server asked the client for a different key share.
 It costs one extra round trip.
+
+## Before enforcing: report only
+
+Run this step while policy 2 is active and before moving to policy 3. It blocks
+nothing. It lists each recorded connection that used a classical group or TLS 1.2,
+which are the ones that policy 3 would refuse:
+
+```bash
+python demo/tls_demo.py --openssl .venv/openssl/bin/openssl --report-only
+```
+
+Expect:
+
+- Classical, TLS 1.3: used X25519. Would be refused under policy 3
+- Old, TLS 1.2: used X25519, TLS 1.2. Would be refused under policy 3
+- Old, TLS 1.2 with static RSA: used Static RSA, TLS 1.2. Would be refused under policy 3
+
+3 of 6 connections would be refused under policy 3.
+
+A test checks that this list matches the clients that policy 3 really refuses.
+Move to policy 3 when every client left on the list has been upgraded, or has been
+accepted as cut off.
+
+- **Run it under policy 2, not the flat list.** Under the flat list it would also
+  blame a client that supports hybrid.
+- **It sees only clients that connect while it runs.** One that connects once a
+  month needs a month of recording.
+- The demo knows its clients by name. A real service would have to record
+  addresses or account names. That part is not built.
 
 ## Roll back
 
@@ -65,6 +95,7 @@ that:
   have the sizes given in RFC 10024;
 - each classical client is refused under policy 3, sends no data, and does connect
   under policies 1 and 2;
+- the report-only list under policy 2 matches the clients that policy 3 refuses;
 - a client that follows policy 3 refuses a classical server;
 - both mistakes really do what is described above;
 - the kit's own probe finds classical key exchange before the migration and none

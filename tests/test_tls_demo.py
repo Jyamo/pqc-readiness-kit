@@ -9,6 +9,7 @@ import wire
 
 from pqc_readiness import scan, tls_probe
 from pqc_readiness.algorithms import is_quantum_vulnerable
+from pqc_readiness.config import TLS12_ALLOWED
 
 pytestmark = pytest.mark.tls
 
@@ -52,8 +53,10 @@ def test_message_is_not_readable_in_the_recording(results):
 
 # Classical is refused, but only when the policy requires hybrid
 
+REFUSED = {CLASSICAL: 40, OLD: 70, STATIC_RSA: 70}  # client: alert
 
-@pytest.mark.parametrize(("client", "alert"), [(CLASSICAL, 40), (OLD, 70), (STATIC_RSA, 70)])
+
+@pytest.mark.parametrize(("client", "alert"), REFUSED.items())
 def test_required_policy_refuses_classical_clients(results, client, alert):
     connection = results[AFTER, client]
     offered = [group for offer in wire.offers(connection.client_bytes) for group in offer.groups]
@@ -64,7 +67,7 @@ def test_required_policy_refuses_classical_clients(results, client, alert):
     assert not wire.application_data(connection.server_bytes)
 
 
-@pytest.mark.parametrize("client", [CLASSICAL, OLD, STATIC_RSA])
+@pytest.mark.parametrize("client", REFUSED)
 def test_the_same_clients_work_before_the_policy_changes(results, client):
     """So the refusal comes from the policy and not from a broken client."""
     for policy in (BEFORE, DURING):
@@ -76,6 +79,55 @@ def test_a_strict_client_refuses_a_classical_server(results):
     connection = results[BEFORE, STRICT]
     assert exchange(connection) == "Refused (handshake failure)"
     assert not connection.echoed
+
+
+# Report-only: the step before enforcing
+
+
+def during(results, policy=DURING) -> dict:
+    return {client.name: results[policy, client.name] for client in tls_demo.CLIENTS}
+
+
+def test_report_lists_exactly_the_clients_that_policy_3_refuses(results):
+    listed = {name for name, c in during(results).items() if tls_demo.would_be_refused(c)}
+    really_refused = {
+        client.name
+        for client in tls_demo.CLIENTS
+        if wire.answer(results[AFTER, client.name].server_bytes).alert is not None
+    }
+    assert listed == really_refused == set(REFUSED)
+
+
+def test_report_only_blocks_nothing(results):
+    assert all(connection.echoed for connection in during(results).values())
+
+
+def test_report_text_names_each_client_and_what_it_used(results):
+    lines = tls_demo.report(during(results)).splitlines()
+    assert [line.split(": used")[0] for line in lines if line.startswith("- ")] == [
+        f"- {name}" for name in REFUSED
+    ]
+    assert all("Would be refused under policy 3" in line for line in lines[: len(REFUSED)])
+    assert lines[-1] == "3 of 6 connections would be refused under policy 3."
+
+
+def test_report_only_command(openssl, monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["tls_demo", "--openssl", str(openssl), "--report-only"])
+    assert tls_demo.main() == 0
+    output = capsys.readouterr().out.strip()
+    assert output in (tls_demo.HERE / "README.md").read_text(encoding="utf-8")
+    assert "3 of 6 connections" in output
+
+
+def test_report_under_the_flat_list_would_blame_the_wrong_client(results):
+    """Why the report runs under policy 2: the client below supports hybrid."""
+    assert tls_demo.would_be_refused(results["flat-list", CAUTIOUS])
+    assert not tls_demo.would_be_refused(results[DURING, CAUTIOUS])
+    assert results[AFTER, CAUTIOUS].echoed
+
+
+def test_connection_that_was_already_refused_is_not_listed(results):
+    assert not tls_demo.would_be_refused(results[AFTER, CLASSICAL])
 
 
 # The two mistakes
@@ -131,12 +183,13 @@ def test_authentication_is_still_classical(probed):
     assert [f.algorithm for f in probed[AFTER] if f.use == "signature"] == ["RSA-3072"]
 
 
-def test_a_file_scan_alone_misses_the_groups_only_mistake(probed):
-    """Why the kit has a probe as well. docs/scanner.md lists this limit."""
-    found = scan.scan(tls_demo.HERE)
-    in_file = [f for f in found.findings if f.file == "mistakes/groups-only.cnf"]
-    assert {f.algorithm for f in in_file} == {HYBRID}
+def test_scan_and_probe_both_catch_the_groups_only_mistake(probed):
+    findings = scan.scan(tls_demo.HERE).findings
+    in_file = {(f.algorithm, f.status, f.detail) for f in findings if "groups-only" in f.file}
+    assert in_file == {(HYBRID, "found", ""), (None, "partial", TLS12_ALLOWED)}
     assert "RSA" in vulnerable(probed["groups-only"])
+    warned = {f.file for f in findings if f.detail == TLS12_ALLOWED}
+    assert warned == {"mistakes/groups-only.cnf"}
 
 
 # The page and the policies
@@ -145,6 +198,7 @@ def test_a_file_scan_alone_misses_the_groups_only_mistake(probed):
 def test_page_shows_the_real_result(results):
     page = (tls_demo.HERE / "README.md").read_text(encoding="utf-8")
     assert tls_demo.table(results) in page
+    assert tls_demo.report(during(results)) in page
 
 
 def test_required_policy_needs_both_lines():
