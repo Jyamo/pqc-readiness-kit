@@ -1,6 +1,6 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "tools"]
+pythonpath = ["src", "tools", "demo"]
 addopts = "--strict-markers --strict-config"
 markers = ["tls: starts local TLS servers and needs OpenSSL 3.5 or later (set OPENSSL35)"]
 

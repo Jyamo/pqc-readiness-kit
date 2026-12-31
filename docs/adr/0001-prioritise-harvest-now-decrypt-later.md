@@ -44,4 +44,4 @@ key and the authentication key are usually different (IR 8547, section 3.1.3).
 ## Evidence
 
 - [test_priorities.py](../../tests/test_priorities.py) covers the ranking rules.
-- The key exchange is not tested yet. It needs tests when the TLS demo is built.
+- [test_tls_demo.py](../../tests/test_tls_demo.py) covers the hybrid key exchange.

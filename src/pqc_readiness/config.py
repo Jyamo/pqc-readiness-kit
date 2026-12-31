@@ -24,7 +24,7 @@ def partial(file: str, line: int | None, detail: str) -> Finding:
 def group_findings(file: str, line: int, value: str) -> list[Finding]:
     """Read an OpenSSL group list, such as X25519:prime256v1 or *P-256/P-384."""
     found = []
-    for item in filter(None, re.split(r"[:/]", value)):
+    for item in filter(None, (part.strip() for part in re.split(r"[:/]", value))):
         algorithm = TLS_GROUPS.get(item.lstrip("?*").lower())
         found.append(
             Finding(file, line, "config", algorithm, KEY_ESTABLISHMENT)

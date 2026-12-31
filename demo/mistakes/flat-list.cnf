@@ -1,0 +1,12 @@
+# DO NOT COPY. With colons only, a client that supports hybrid but first offers
+# X25519 gets X25519, and nobody is told.
+openssl_conf = init
+
+[init]
+ssl_conf = ssl
+
+[ssl]
+system_default = policy
+
+[policy]
+Groups = X25519MLKEM768:X25519:P-256

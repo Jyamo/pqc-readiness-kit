@@ -132,7 +132,7 @@ def test_sshd_changes_to_the_default_list_are_reported_as_unknown():
     assert {(1, None, "unknown"), (1, "FFDH-2048", "key-establishment")} <= found
 
 
-@pytest.mark.parametrize("value", ["*P-256/?X25519", "p-256:x25519"])
+@pytest.mark.parametrize("value", ["*P-256/?X25519", "p-256:x25519", "P-256 / X25519"])
 def test_openssl_group_list_syntax(value):
     found = facts(config.detect("openssl.cnf", f"Groups = {value}".encode()))
     assert found == {(1, "EC-P-256", "key-establishment"), (1, "X25519", "key-establishment")}

@@ -1,0 +1,11 @@
+# Before the migration. Every connection can be recorded now and broken later.
+openssl_conf = init
+
+[init]
+ssl_conf = ssl
+
+[ssl]
+system_default = policy
+
+[policy]
+Groups = X25519:P-256
