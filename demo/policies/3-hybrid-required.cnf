@@ -1,0 +1,12 @@
+# After the migration. Both lines are needed: see ../mistakes/groups-only.cnf.
+openssl_conf = init
+
+[init]
+ssl_conf = ssl
+
+[ssl]
+system_default = policy
+
+[policy]
+MinProtocol = TLSv1.3
+Groups = X25519MLKEM768

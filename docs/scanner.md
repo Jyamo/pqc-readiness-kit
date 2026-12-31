@@ -62,6 +62,10 @@ show an attacker where the weak points are.
 
 ## Limits
 
+- An OpenSSL file that names only hybrid or post-quantum groups, without
+  `MinProtocol = TLSv1.3` in the same section, is reported as "TLS 1.2 still
+  allowed". Other ways to turn TLS 1.2 off, such as the `Protocol` setting, are not
+  recognised, so the warning can be wrong.
 - The algorithm lists are short. A name that is not in them is reported as
   unknown in settings, and is **not seen at all** in source code or manifests.
 - The use of an RSA or elliptic-curve key is inferred from other calls in the

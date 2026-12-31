@@ -1,0 +1,12 @@
+# During the migration. Hybrid when the client can, classical when it cannot.
+# The slash matters: see ../mistakes/flat-list.cnf.
+openssl_conf = init
+
+[init]
+ssl_conf = ssl
+
+[ssl]
+system_default = policy
+
+[policy]
+Groups = X25519MLKEM768/X25519:P-256

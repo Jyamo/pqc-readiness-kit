@@ -9,11 +9,18 @@ import re
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
-from .algorithms import SSH_HOST_KEYS, SSH_KEY_EXCHANGE, TLS_GROUPS, tls12_suite
+from .algorithms import (
+    SSH_HOST_KEYS,
+    SSH_KEY_EXCHANGE,
+    TLS_GROUPS,
+    is_quantum_vulnerable,
+    tls12_suite,
+)
 from .model import ENCRYPTION, KEY_ESTABLISHMENT, SIGNATURE, Finding
 
 NGINX_PART = re.compile(r"""\s+|\#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[;{}]|[^\s;{}"']+""")
 NGINX_HINT = re.compile(r"^\s*(?:http|server)\s*\{", re.MULTILINE)
+TLS12_ALLOWED = "TLS 1.2 still allowed, so classical key exchange remains possible"
 OLD_TLS = {"SSLv3", "TLSv1", "TLSv1.1", "TLSv1.2"}
 
 
@@ -24,7 +31,7 @@ def partial(file: str, line: int | None, detail: str) -> Finding:
 def group_findings(file: str, line: int, value: str) -> list[Finding]:
     """Read an OpenSSL group list, such as X25519:prime256v1 or *P-256/P-384."""
     found = []
-    for item in filter(None, re.split(r"[:/]", value)):
+    for item in filter(None, (part.strip() for part in re.split(r"[:/]", value))):
         algorithm = TLS_GROUPS.get(item.lstrip("?*").lower())
         found.append(
             Finding(file, line, "config", algorithm, KEY_ESTABLISHMENT)
@@ -158,12 +165,36 @@ def detect_sshd(file: str, text: str) -> list[Finding]:
 
 
 def detect_openssl(file: str, text: str) -> list[Finding]:
-    found = []
-    for number, line in enumerate(text.splitlines(), 1):
-        name, separator, value = line.split("#")[0].partition("=")
-        if separator and name.strip().lower() in {"groups", "curves"}:
-            found += group_findings(file, number, value.strip())
-    return found
+    found, section = [], ""
+    hybrid_only: dict[str, int] = {}  # section: line of its group list
+    tls13_only = set()
+    for number, raw in enumerate(text.splitlines(), 1):
+        line = raw.split("#")[0].strip()
+        if line.startswith("["):
+            section = line.strip("[] \t")
+            continue
+        name, separator, value = (part.strip() for part in line.partition("="))
+        if not separator:
+            continue
+        if name.lower() in {"groups", "curves"}:
+            groups = group_findings(file, number, value)
+            found += groups
+            hybrid_only.pop(section, None)  # the last setting in a section counts
+            if groups and not any(_may_be_classical(group) for group in groups):
+                hybrid_only[section] = number
+        elif name.lower() == "minprotocol":
+            tls13_only.discard(section)
+            if value == "TLSv1.3":  # OpenSSL compares this name exactly
+                tls13_only.add(section)
+    return found + [
+        partial(file, number, TLS12_ALLOWED)
+        for section, number in hybrid_only.items()
+        if section not in tls13_only
+    ]
+
+
+def _may_be_classical(finding: Finding) -> bool:
+    return not finding.algorithm or is_quantum_vulnerable(finding.algorithm)
 
 
 def detect(file: str, data: bytes) -> list[Finding] | None:

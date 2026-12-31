@@ -1,0 +1,12 @@
+# DO NOT COPY. TLS 1.2 is still allowed, and TLS 1.2 clients can connect without
+# using any group in this list.
+openssl_conf = init
+
+[init]
+ssl_conf = ssl
+
+[ssl]
+system_default = policy
+
+[policy]
+Groups = X25519MLKEM768

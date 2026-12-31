@@ -95,6 +95,12 @@ jobs:
         env:
           OPENSSL35: ${{ runner.temp }}/openssl/bin/openssl
         run: pytest -m tls
+      - name: Show the hybrid TLS demo
+        env:
+          OPENSSL35: ${{ runner.temp }}/openssl/bin/openssl
+        run: |
+          python demo/tls_demo.py --openssl "$OPENSSL35"
+          python demo/tls_demo.py --openssl "$OPENSSL35" --report-only
 
   # Opens every external link and compares cited standards with their
   # publishers' pages. Pages that do not answer are listed, not failed.

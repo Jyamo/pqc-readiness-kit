@@ -33,5 +33,7 @@ peer can keep using it and nobody notices.
 
 ## Evidence
 
-Not tested yet. The TLS demo must show the key exchange changing through
-configuration alone, and a classical-only peer being refused.
+- [test_tls_demo.py](../../tests/test_tls_demo.py) starts one server with different
+  policy files. The key exchange changes through configuration alone, and
+  classical-only clients are refused when the policy requires hybrid.
+- Rollback records and end dates are a process. They are not tested.

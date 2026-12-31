@@ -21,16 +21,6 @@ KEYS = {
 }
 
 
-@pytest.fixture(scope="session")
-def openssl() -> Path:
-    path = os.environ.get("OPENSSL35")
-    if not path:
-        if os.environ.get("CI"):
-            pytest.fail("OPENSSL35 is not set, so the TLS probe cannot be tested")
-        pytest.skip("set OPENSSL35 to an OpenSSL 3.5 or later program")
-    return Path(path)
-
-
 @pytest.fixture
 def serve(openssl, tmp_path):
     """Start a server with the given key and options, and return its port."""

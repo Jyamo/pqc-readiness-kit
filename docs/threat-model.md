@@ -34,12 +34,12 @@ and the ways this kit itself could mislead or cause harm.
 
 | ID | Threat | Response | State | Evidence |
 |---|---|---|---|---|
-| Q1 | Recorded traffic is decrypted later | Hybrid post-quantum key establishment first ([ADR 0001](adr/0001-prioritise-harvest-now-decrypt-later.md)) | Planned | None yet |
+| Q1 | Recorded traffic is decrypted later | Hybrid post-quantum key establishment first ([ADR 0001](adr/0001-prioritise-harvest-now-decrypt-later.md)). Shown in a [demo](../demo/README.md) with OpenSSL only. It does not help traffic recorded earlier | Tested | [test_tls_demo.py](../tests/test_tls_demo.py) |
 | Q2 | Stored ciphertext is decrypted later | [Rank by how long the data must stay secret](prioritisation.md). This orders the work and does not remove the risk. Re-encrypting does not protect copies already taken | Tested | [test_priorities.py](../tests/test_priorities.py) |
 | Q3 | Certificates or signatures are forged | Inventory and rank them. The demo does not migrate certificates | Not covered | None |
-| Q4 | A connection silently falls back to classical key exchange | Policy that refuses classical peers, with tests that prove the refusal | Planned | None yet |
+| Q4 | A connection silently falls back to classical key exchange | Policy that refuses classical peers, with tests that prove the refusal ([ADR 0006](adr/0006-enforce-hybrid-by-policy.md)) | Tested | [test_tls_demo.py](../tests/test_tls_demo.py) |
 | Q5 | A migration breaks systems and is rolled back for good | Crypto agility and a playbook with rollback steps ([ADR 0002](adr/0002-crypto-agility.md)) | Planned | None yet |
-| Q6 | A flaw is found in a new algorithm or its implementation | Hybrid key exchange, which is designed to hold while either part does, and algorithms that can be replaced by configuration | Planned | None yet |
+| Q6 | A flaw is found in a new algorithm or its implementation | Hybrid key exchange, which is designed to hold while either part does, and algorithms that can be replaced by configuration. The tests show the replacement, not the hold | Tested | [test_tls_demo.py](../tests/test_tls_demo.py) |
 | Q7 | A classical public-key algorithm weakens before a quantum computer exists | Rank by NIST's current status and dates, and notice when they change | Tested | [test_schedule.py](../tests/test_schedule.py) |
 
 ## Risks from the kit itself
