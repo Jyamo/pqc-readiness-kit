@@ -1,12 +1,14 @@
-"""Command line: python -m pqc_readiness scan <folder> | probe <host> <port>"""
+"""Command line: python -m pqc_readiness scan | prioritise | probe"""
 
 import argparse
 import sys
+from datetime import date
 from pathlib import Path
 
 from .algorithms import is_quantum_vulnerable
 from .cbom import to_json
 from .model import Finding
+from .priorities import SystemsError, load_systems, prioritise, render
 from .scan import Scan, scan
 from .tls_probe import ProbeError, probe
 
@@ -49,6 +51,16 @@ def main(arguments: list[str] | None = None) -> int:
     files = commands.add_parser("scan", help="scan a folder")
     files.add_argument("folder", type=Path)
     files.add_argument("--cbom", type=Path, help="also write a CycloneDX 1.7 CBOM to this file")
+    rank = commands.add_parser("prioritise", help="scan a folder and rank what to migrate")
+    rank.add_argument("folder", type=Path)
+    rank.add_argument("--systems", type=Path, required=True, help="TOML file about your systems")
+    rank.add_argument(
+        "--scenario-year",
+        type=int,
+        required=True,
+        help="plan for a quantum computer from this year; the kit does not forecast one",
+    )
+    rank.add_argument("--today", type=date.fromisoformat, default=date.today())
     endpoint = commands.add_parser("probe", help="ask one TLS endpoint what it accepts")
     endpoint.add_argument("host")
     endpoint.add_argument("port", type=int)
@@ -62,12 +74,19 @@ def main(arguments: list[str] | None = None) -> int:
             findings = probe(options.host, options.port, options.openssl, options.allow_remote)
             print(rows(findings))
             return 0
+        if options.command == "prioritise":
+            systems = load_systems(options.systems)
+            found = scan(options.folder)
+            ranked = prioritise(found, systems, options.scenario_year, options.today)
+            print(NOTICE + "\n")
+            print(render(ranked, found, options.scenario_year, options.today))
+            return 0
         result = scan(options.folder)
         if options.cbom:
             options.cbom.write_text(to_json(result), encoding="utf-8")
         print(report(result))
         return 0
-    except (ProbeError, OSError) as error:
+    except (ProbeError, SystemsError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 

@@ -1,7 +1,7 @@
 # Sample estate
 
 A small, fictional organisation with cryptography planted in it. The scanner is
-tested against these files, and prioritisation will use them later. Nothing here
+tested against these files, and [ranked](../docs/example-priorities.md) as an example. Nothing here
 belongs to a real organisation, and nothing here is safe to copy.
 
 | Folder | What it stands for |

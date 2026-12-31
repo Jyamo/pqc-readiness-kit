@@ -1,0 +1,78 @@
+# Describes the systems in the sample estate, for prioritisation.
+# Every value is invented. Replace them with your own.
+#
+# secret_years     how long data sent or stored today must stay secret
+# trust_years      how long a signature made today must be trusted
+# migration_years  how long the move to new cryptography will take
+
+[[system]]
+name = "Public shop"
+paths = ["web/"]
+secret_years = 3
+trust_years = 1
+migration_years = 1
+internet_facing = true
+high_value = true
+
+[[system]]
+name = "Order service"
+paths = ["orders/"]
+secret_years = 7
+trust_years = 7
+migration_years = 2
+internet_facing = false
+high_value = true
+
+[[system]]
+name = "Customer archive"
+paths = ["archive/"]
+secret_years = 40
+trust_years = 1
+migration_years = 3
+internet_facing = false
+high_value = true
+
+[[system]]
+name = "Administration host"
+paths = ["admin/"]
+secret_years = 2
+trust_years = 2
+migration_years = 0.5
+internet_facing = false
+high_value = true
+
+[[system]]
+name = "Partner gateway"
+paths = ["partner/"]
+secret_years = 10
+trust_years = 5
+migration_years = 1
+internet_facing = true
+high_value = false
+
+[[system]]
+name = "Old intranet"
+paths = ["legacy/"]
+secret_years = 1
+trust_years = 1
+migration_years = 4
+internet_facing = false
+high_value = false
+
+[[system]]
+name = "Software signing"
+paths = ["build/", "release/"]
+secret_years = 0
+trust_years = 15
+migration_years = 2
+internet_facing = false
+high_value = true
+
+[[system]]
+name = "Overnight jobs"
+paths = ["batch/"]
+secret_years = 10
+trust_years = 1
+migration_years = 1
+internet_facing = false
+high_value = false

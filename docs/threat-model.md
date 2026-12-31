@@ -35,11 +35,12 @@ and the ways this kit itself could mislead or cause harm.
 | ID | Threat | Response | State | Evidence |
 |---|---|---|---|---|
 | Q1 | Recorded traffic is decrypted later | Hybrid post-quantum key establishment first ([ADR 0001](adr/0001-prioritise-harvest-now-decrypt-later.md)) | Planned | None yet |
-| Q2 | Stored ciphertext is decrypted later | Rank by how long the data must stay secret. Re-encrypting does not protect copies already taken | Planned | None yet |
+| Q2 | Stored ciphertext is decrypted later | [Rank by how long the data must stay secret](prioritisation.md). This orders the work and does not remove the risk. Re-encrypting does not protect copies already taken | Tested | [test_priorities.py](../tests/test_priorities.py) |
 | Q3 | Certificates or signatures are forged | Inventory and rank them. The demo does not migrate certificates | Not covered | None |
 | Q4 | A connection silently falls back to classical key exchange | Policy that refuses classical peers, with tests that prove the refusal | Planned | None yet |
 | Q5 | A migration breaks systems and is rolled back for good | Crypto agility and a playbook with rollback steps ([ADR 0002](adr/0002-crypto-agility.md)) | Planned | None yet |
-| Q6 | A flaw is found in a new algorithm or its implementation | Hybrid key exchange, and algorithms that can be replaced by configuration | Planned | None yet |
+| Q6 | A flaw is found in a new algorithm or its implementation | Hybrid key exchange, which is designed to hold while either part does, and algorithms that can be replaced by configuration | Planned | None yet |
+| Q7 | A classical public-key algorithm weakens before a quantum computer exists | Rank by NIST's current status and dates, and notice when they change | Tested | [test_schedule.py](../tests/test_schedule.py) |
 
 ## Risks from the kit itself
 
@@ -53,6 +54,7 @@ and the ways this kit itself could mislead or cause harm.
 | K6 | A dependency or CI action is replaced with a malicious one | Pins by hash or commit, and a 7-day delay on version updates. This does not show that a pinned version is safe | Tested | [test_repo_policy.py](../tests/test_repo_policy.py) |
 | K7 | Guidance rests on a withdrawn or replaced standard | CI compares each source with its publisher's page | Tested | [test_check_links.py](../tests/test_check_links.py) |
 | K8 | Home-made cryptography slips in | CI looks for tell-tale constants and operations in Python code. This is a guard, not proof ([ADR 0003](adr/0003-no-home-made-cryptography.md)) | Tested | [test_no_homemade_crypto.py](../tests/test_no_homemade_crypto.py) |
+| K9 | The ranking is read as a forecast or a compliance result | The user must supply the scenario year. The report says it is not a forecast and lists what it could not rank | Tested | [test_priorities.py](../tests/test_priorities.py) |
 
 ## Assumptions
 

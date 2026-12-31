@@ -56,6 +56,10 @@ show an attacker where the weak points are.
 | `requirements*.txt`, `package.json`, `go.mod` | A short list of known libraries |
 | TLS endpoint | Four offers made with the OpenSSL command line |
 
+## Next step
+
+[Rank what to migrate first](prioritisation.md).
+
 ## Limits
 
 - The algorithm lists are short. A name that is not in them is reported as

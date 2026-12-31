@@ -9,12 +9,13 @@ A reference kit showing how an organisation finds its quantum-vulnerable
 cryptography, prioritises what to migrate, and proves that a migration worked.
 It is about architecture and evidence, not cryptography research.
 
-**Status:** foundation, threat model, first decisions, sample estate and
-scanner. Prioritisation and the TLS demo are not built yet.
+**Status:** foundation, threat model, first decisions, sample estate, scanner
+and risk prioritisation. The TLS demo is not built yet.
 
 Start with the [threat model](docs/threat-model.md), the
 [architecture decisions](docs/adr/README.md), the
-[sample estate](estate/README.md) and the [scanner](docs/scanner.md).
+[sample estate](estate/README.md), the [scanner](docs/scanner.md) and
+[how the ranking works](docs/prioritisation.md).
 
 ## What is planned
 
@@ -24,7 +25,7 @@ Start with the [threat model](docs/threat-model.md), the
 | Threat model and architecture decisions | Built |
 | Sample estate with planted cryptography | Built |
 | Scanner producing a CycloneDX CBOM and a coverage report | Built |
-| Risk prioritisation | Planned |
+| Risk prioritisation | Built |
 | Hybrid post-quantum TLS demo | Planned |
 | Migration playbook and standards crosswalk | Planned |
 
@@ -54,6 +55,8 @@ established tool such as [CBOMkit](https://github.com/cbomkit/cbomkit) or simila
 | Scanned files are never run, and hostile files do not stop a scan | Tested on every pull request, for a set of hostile files | [tests/test_scan_safety.py](tests/test_scan_safety.py) |
 | The TLS probe tells hybrid, classical and static RSA key exchange apart | Tested on every pull request, against local OpenSSL test servers only | [tests/test_tls_probe.py](tests/test_tls_probe.py) |
 | The CBOM follows the CycloneDX 1.7 schema | Tested on every pull request. Import into other tools is not tested | [tests/test_scan_safety.py](tests/test_scan_safety.py) |
+| The ranking follows its published rules | Tested on every pull request. Whether the rules suit your organisation is not something a test can show | [docs/prioritisation.md](docs/prioritisation.md), [tests/test_priorities.py](tests/test_priorities.py) |
+| The dates used are NIST's current ones | Compared with NIST's published data on every pull request. If NIST does not answer, this is reported as "could not check" | [tools/nist_schedule.py](tools/nist_schedule.py), [tests/test_schedule.py](tests/test_schedule.py) |
 | The repository contains no home-made cryptography | Guarded, not proven. The check covers Python and a short list of signs | [tools/no_homemade_crypto.py](tools/no_homemade_crypto.py) |
 | Dependabot waits 7 days before proposing a version | Setting is checked; Dependabot's behaviour is not tested. Security updates do not wait | [.github/dependabot.yml](.github/dependabot.yml) |
 | Branch ruleset, CodeQL, Scorecard and private reporting | **Not active until public**, and not tested. The CodeQL and Scorecard badges show no result until then | [docs/going-public.md](docs/going-public.md) |
@@ -72,7 +75,7 @@ python3.13 -m venv .venv && . .venv/bin/activate
 pip install --require-hashes --only-binary :all: --no-deps -r requirements/dev.txt
 ruff check . && ruff format --check .
 python tools/repo_policy.py && python tools/no_homemade_crypto.py && pytest
-python tools/check_links.py
+python tools/check_links.py && python tools/nist_schedule.py --check
 shellcheck tools/*.sh
 zizmor --offline --strict-collection .github
 tools/build_openssl.sh "$PWD/.venv/openssl"
@@ -87,12 +90,13 @@ tools/gitleaks_selftest.sh .venv/bin/gitleaks && gitleaks git --redact .
 | Path | Contents |
 |---|---|
 | [.github/](.github) | Workflows, Dependabot settings and the branch ruleset |
+| [examples/](examples) | An example description of the systems to rank |
 | [estate/](estate) | Sample estate with planted cryptography and its ground truth |
-| [docs/](docs) | Threat model, decision records, scanner guide, coverage, sources and the going-public checklist |
+| [docs/](docs) | Threat model, decision records, scanner and ranking guides, coverage, sources and the going-public checklist |
 | [requirements/](requirements) | Pinned and hashed Python packages |
-| [src/](src) | The scanner |
+| [src/](src) | The scanner and the ranking |
 | [tests/](tests) | Tests |
-| [tools/](tools) | Scripts that check the repository, build OpenSSL and generate the coverage page |
+| [tools/](tools) | Scripts that check the repository, build OpenSSL and generate pages |
 
 ## How this was built
 
