@@ -18,6 +18,9 @@ VERSION_COMMENT = re.compile(r"^\s+# v\d+\.\d+\.\d+$")
 PIP_INSTALL = re.compile(r"\bpip3?\s+install\b")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 FENCE = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
+PRIMARY = re.compile(
+    r"https://(csrc|www)\.nist\.gov/|https://www\.rfc-editor\.org/|docs/adr/|tests/"
+)
 CITATION = re.compile(
     r"\b(?:FIPS \d+(?:-\d+)?|IR \d+|SP \d+-\d+\w*|CSWP \d+(?:-\w+)?|RFC \d+|EO \d+"
     r"|M-\d\d-\d\d|CNSA \d\.\d)\b"
@@ -213,6 +216,23 @@ def check_playbook(text: str) -> list[str]:
     return found
 
 
+def check_questions(text: str) -> list[str]:
+    """At most five questions, each answered in 2 or 3 sentences that link to a source."""
+    section = text.partition("## Common questions\n")[2].partition("\n## ")[0]
+    parts = re.split(r"^\*\*(.+\?)\*\*$", section, flags=re.MULTILINE)
+    blocks = list(zip(parts[1::2], parts[2::2], strict=True))
+    found = [] if 1 <= len(blocks) <= 5 else [f"README: {len(blocks)} questions, not 1 to 5"]
+    for question, answer in blocks:
+        sources = [link for link in links(answer) if PRIMARY.match(link)]
+        prose = re.sub(r"\]\(\S+?\)", "]", answer)
+        sentences = len(re.findall(r"[.?!](?=\s|$)", prose))
+        if sentences not in {2, 3}:
+            found.append(f"README: {question!r} has {sentences} sentences, not 2 or 3")
+        if not sources:
+            found.append(f"README: {question!r} links to no primary source, ADR or test")
+    return found
+
+
 def markdown_files(root: Path) -> list[Path]:
     folders = ("docs", "demo", "estate")
     nested = [path for folder in folders for path in root.glob(f"{folder}/**/*.md")]
@@ -239,6 +259,7 @@ def check_repository(root: Path) -> list[str]:
             name = path.relative_to(root).as_posix()
             text = path.read_text(encoding="utf-8")
             found += check_citations(name, text, sources.read_text(encoding="utf-8"))
+    found += check_questions((root / "README.md").read_text(encoding="utf-8"))
     for page, check in {
         "threat-model": check_threat_model,
         "crosswalk": check_crosswalk,
