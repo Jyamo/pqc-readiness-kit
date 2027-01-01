@@ -17,6 +17,7 @@ X25519MLKEM768 = 0x11EC  # RFC 10024, section 7.1
 class Offer:
     """What a ClientHello offers."""
 
+    size: int  # of the whole message, in bytes
     groups: list[int] = field(default_factory=list)
     shares: dict[int, int] = field(default_factory=dict)  # group: size in bytes
 
@@ -89,7 +90,7 @@ def _extensions(reader: Reader) -> dict[int, bytes]:
 def offers(client_data: bytes) -> list[Offer]:
     """One entry per ClientHello. A second one follows a retry request."""
     return [
-        _offer(body[4:])
+        _offer(body)
         for kind, body in records(client_data)
         if kind == HANDSHAKE
         and body[0] == CLIENT_HELLO
@@ -97,13 +98,13 @@ def offers(client_data: bytes) -> list[Offer]:
     ]
 
 
-def _offer(body: bytes) -> Offer:
-    reader = Reader(body)
+def _offer(message: bytes) -> Offer:
+    reader = Reader(message[4:])
     reader.take(34)  # version and random
     reader.block(1)  # session
     reader.block(2)  # cipher suites
     reader.block(1)  # compression
-    extensions, offer = _extensions(reader), Offer()
+    extensions, offer = _extensions(reader), Offer(len(message))
     if SUPPORTED_GROUPS in extensions:
         groups = Reader(Reader(extensions[SUPPORTED_GROUPS]).block(2))
         while groups:

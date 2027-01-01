@@ -29,20 +29,25 @@ WITHDRAWN = 'id="pub-withdrawn-message"'
 Fetch = Callable[[str], tuple[int, str]]
 
 
-def fetch(url: str) -> tuple[int, str]:
-    """Return the HTTP status and body, or status 0 if there was no answer."""
+def download(url: str) -> tuple[int, bytes]:
+    """Return the HTTP status and body, or status 0 and a reason if there was no answer."""
     if not url.startswith(("https://", "http://127.0.0.1:")):
-        return 0, "not an https link"
+        return 0, b"not an https link"
     request = urllib.request.Request(url, headers={"User-Agent": "link-check"})  # noqa: S310
     for _ in range(2):
         try:
             with urllib.request.urlopen(request, timeout=15) as response:  # noqa: S310
-                return response.status, response.read().decode("utf-8", errors="replace")
+                return response.status, response.read()
         except urllib.error.HTTPError as error:
-            return error.code, ""
+            return error.code, b""
         except OSError as error:
             reason = str(error)
-    return 0, reason
+    return 0, reason.encode()
+
+
+def fetch(url: str) -> tuple[int, str]:
+    status, body = download(url)
+    return status, body.decode("utf-8", errors="replace")
 
 
 def plain(text: str) -> str:

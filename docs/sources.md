@@ -18,6 +18,7 @@ Short IDs and titles are used throughout. Explanations are in our own words.
 | IR 8547 | Transition to Post-Quantum Cryptography Standards | October 2026 | [CSRC](https://csrc.nist.gov/pubs/ir/8547/final) |
 | SP 800-227 | Recommendations for Key-Encapsulation Mechanisms | September 2025 | [CSRC](https://csrc.nist.gov/pubs/sp/800/227/final) |
 | CSWP 39-upd1 | Considerations for Achieving Crypto Agility: Strategies and Practices | includes updates as of 06-29-2026 | [CSRC](https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final) |
+| CSWP 48 | Mappings of Migration to PQC Project Capabilities to NIST Cybersecurity Framework 2.0 and to Security and Privacy Controls for Information Systems and Organizations | September 18, 2025 | [CSRC](https://csrc.nist.gov/pubs/cswp/48/mapping-migration-to-pqc-project-capabilities-to-r/ipd) |
 | NIST transition schedule | Cryptographic Algorithm Transitions | Last Updated: December 30, 2026 | [CSRC](https://csrc.nist.gov/projects/crypto-transitions) |
 | NIST statement | NIST Statement on Implications of Recent Research on Cryptographic Security | December 3, 2026 | [NIST](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) |
 | Joint statement | USG Follow-Up Joint Statement on Post Quantum Cryptography | December 30, 2026 | [NIST](https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography) |
@@ -25,6 +26,8 @@ Short IDs and titles are used throughout. Explanations are in our own words.
 
 NIST's pages for FIPS 203 and FIPS 204 carry planning notes that list
 corrections for a future revision. The August 2024 editions remain current.
+
+CSWP 48 is an **initial public draft**. Only [the crosswalk](crosswalk.md) uses it.
 
 CSWP 39-upd1 replaced the original December 2025 paper, which NIST withdrew on
 June 29, 2026.
@@ -54,13 +57,15 @@ as either part does (RFC 10024, section 3; IR 8547, section 3.2).
 
 ## Cited through another source
 
-These were not read directly. What this repository says about them comes from
-IR 8547.
+These were not read directly. What this repository says about them comes from the
+source in the last column.
 
-| ID | Title | Date |
-|---|---|---|
-| EO 14412 | Securing the Nation Against Advanced Cryptographic Attacks | June 22, 2026 |
-| M-26-15 | Execution of the Migration to Post-Quantum Cryptography | June 24, 2026 |
+| ID | Title | Date | Through |
+|---|---|---|---|
+| EO 14412 | Securing the Nation Against Advanced Cryptographic Attacks | June 22, 2026 | IR 8547 |
+| M-26-15 | Execution of the Migration to Post-Quantum Cryptography | June 24, 2026 | IR 8547 |
+| CSF 2.0 (CSWP 29) | The NIST Cybersecurity Framework (CSF) 2.0 | February 26, 2024 | CSWP 48 |
+| SP 800-53 | Security and Privacy Controls for Information Systems and Organizations, Rev. 5 | September 2020, with later updates | CSWP 48 |
 
 ## Not read directly
 
