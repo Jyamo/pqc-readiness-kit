@@ -6,9 +6,6 @@ Please report privately through GitHub:
 **[Report a vulnerability](https://github.com/Jyamo/pqc-readiness-kit/security/advisories/new)**.
 Do not open a public issue.
 
-> **Not active until public.** GitHub offers private reporting only on public
-> repositories. Turning it on is a step in [docs/going-public.md](docs/going-public.md).
-
 Say what is affected, how to reproduce it, and what an attacker could gain.
 This is a personal project with no guaranteed response time.
 
