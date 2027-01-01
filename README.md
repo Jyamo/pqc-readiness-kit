@@ -76,7 +76,7 @@ A certificate covers the module, not how the product is set up.
 | Gitleaks reports a planted fake token | Tested on every pull request, for one token type | [tools/gitleaks_selftest.sh](tools/gitleaks_selftest.sh) |
 | The history contains no secrets | Scanned, not proven. Gitleaks finds known patterns only | [CI workflow](.github/workflows/ci.yml) |
 | Cited standards match their publisher's page and are not marked withdrawn | Tested on every pull request, for sources read directly. Pages that do not answer are reported as "could not check" | [docs/sources.md](docs/sources.md), [tools/check_links.py](tools/check_links.py) |
-| Links work, inside and outside the repository | Tested on every pull request, with the same limit. Links to this repository on GitHub cannot be checked while it is private | [tests/test_check_links.py](tests/test_check_links.py) |
+| Links work, inside and outside the repository | Tested on every pull request, with the same limit. Pages that need a sign-in, such as the vulnerability report form, are not really tested | [tests/test_check_links.py](tests/test_check_links.py) |
 | The sample estate contains what its ground truth says | Tested on every pull request, without the scanner. Configuration files are checked by text only and never loaded | [estate/ground-truth.yaml](estate/ground-truth.yaml), [tests/test_estate.py](tests/test_estate.py) |
 | The scanner reports exactly what the ground truth expects, including what it misses | Tested on every pull request, on our own small sample. This is not a detection rate | [docs/coverage.md](docs/coverage.md), [tests/test_coverage.py](tests/test_coverage.py) |
 | Scanned files are never run, and hostile files do not stop a scan | Tested on every pull request, for a set of hostile files | [tests/test_scan_safety.py](tests/test_scan_safety.py) |
@@ -94,7 +94,8 @@ A certificate covers the module, not how the product is set up.
 | Authentication is post-quantum | **No.** The demo's certificate is classical, and a test confirms it | [demo/README.md](demo/README.md) |
 | The repository contains no home-made cryptography | Guarded, not proven. The check covers Python and a short list of signs | [tools/no_homemade_crypto.py](tools/no_homemade_crypto.py) |
 | Dependabot waits 7 days before proposing a version | Setting is checked; Dependabot's behaviour is not tested. Security updates do not wait | [.github/dependabot.yml](.github/dependabot.yml) |
-| Branch ruleset, CodeQL, Scorecard and private reporting | **Not active until public**, and not tested. The CodeQL and Scorecard badges show no result until then | [docs/going-public.md](docs/going-public.md) |
+| CodeQL and OpenSSF Scorecard run | CodeQL on every pull request, Scorecard on `main` and weekly. The badges show the latest results. **A CodeQL alert does not block a merge yet** | [docs/repository-controls.md](docs/repository-controls.md) |
+| The branch ruleset, private reporting and secret scanning are on | Read from GitHub's settings on January 1, 2027. CI does not check this | [docs/repository-controls.md](docs/repository-controls.md) |
 
 ## Run the checks
 
@@ -129,7 +130,7 @@ tools/gitleaks_selftest.sh .venv/bin/gitleaks && gitleaks git --redact .
 | [demo/](demo) | Hybrid TLS demo and its policy files |
 | [examples/](examples) | An example description of the systems to rank |
 | [estate/](estate) | Sample estate with planted cryptography and its ground truth |
-| [docs/](docs) | Brief, demo guide, threat model, decision records, playbook, crosswalk, scanner and ranking guides, coverage, sources and the going-public checklist |
+| [docs/](docs) | Brief, demo guide, threat model, decision records, playbook, crosswalk, scanner and ranking guides, coverage, sources and repository controls |
 | [requirements/](requirements) | Pinned and hashed Python packages |
 | [src/](src) | The scanner and the ranking |
 | [tests/](tests) | Tests |

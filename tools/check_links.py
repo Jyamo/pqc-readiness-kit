@@ -15,13 +15,6 @@ from pathlib import Path
 
 from repo_policy import links, markdown_files, table_rows
 
-# These answer only once the repository is public. Empty this list then;
-# docs/going-public.md has the step.
-PRIVATE_FOR_NOW = (
-    "https://github.com/Jyamo/pqc-readiness-kit/",
-    "https://api.scorecard.dev/projects/github.com/Jyamo/pqc-readiness-kit/",
-    "https://scorecard.dev/viewer/?uri=github.com/Jyamo/pqc-readiness-kit",
-)
 GONE = {404, 410}
 # CSRC puts this element on the page of a withdrawn publication.
 WITHDRAWN = 'id="pub-withdrawn-message"'
@@ -55,8 +48,6 @@ def plain(text: str) -> str:
 
 
 def check_link(url: str, get: Fetch = fetch) -> tuple[str, str]:
-    if url.startswith(PRIVATE_FOR_NOW):
-        return "could not check", "not reachable until the repository is public"
     page, _, anchor = url.partition("#")
     status, body = get(page)
     if status in GONE:

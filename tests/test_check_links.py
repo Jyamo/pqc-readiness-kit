@@ -37,11 +37,6 @@ def test_missing_anchor_is_broken():
     assert check_links.check_link("https://example.com#gone", get)[0] == "broken"
 
 
-def test_links_to_this_private_repository_are_never_reported_as_ok():
-    url = "https://github.com/Jyamo/pqc-readiness-kit/security/advisories/new"
-    assert check_links.check_link(url, answer(200))[0] == "could not check"
-
-
 def test_current_source_passes():
     assert check_links.check_source(ROW, answer(200, PAGE))[0] == "ok"
 
