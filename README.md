@@ -9,33 +9,56 @@ A reference kit showing how an organisation finds its quantum-vulnerable
 cryptography, prioritises what to migrate, and proves that a migration worked.
 It is about architecture and evidence, not cryptography research.
 
-**Status:** foundation, threat model, first decisions, sample estate, scanner,
-risk prioritisation, hybrid TLS demo, migration playbook and standards crosswalk.
-The closing guides are not written yet.
+**Status:** every planned part is built. What is and is not tested is
+[listed below](#what-is-tested).
 
-Start with the [threat model](docs/threat-model.md), the
-[architecture decisions](docs/adr/README.md), the
-[sample estate](estate/README.md), the [scanner](docs/scanner.md),
-[how the ranking works](docs/prioritisation.md), the
-[hybrid TLS demo](demo/README.md), the [migration playbook](docs/playbook.md) and
-the [standards crosswalk](docs/crosswalk.md).
-
-## What is planned
-
-| Part | State |
+| If you want to | Start with |
 |---|---|
-| Repository foundation and hardened CI | Built |
-| Threat model and architecture decisions | Built |
-| Sample estate with planted cryptography | Built |
-| Scanner producing a CycloneDX CBOM and a coverage report | Built |
-| Risk prioritisation | Built |
-| Hybrid post-quantum TLS demo | Built |
-| Migration playbook and standards crosswalk | Built |
-| Brief for decision makers and guided demo | Planned |
+| Decide what to do | [CISO brief](docs/ciso-brief.md) |
+| See it work | [Demo guide](docs/demo-guide.md) |
+| Migrate a service | [Migration playbook](docs/playbook.md) |
+| Check the reasoning | [Threat model](docs/threat-model.md), [decision records](docs/adr/README.md) and [standards crosswalk](docs/crosswalk.md) |
+
+## What it contains
+
+1. A [sample estate](estate/README.md) with planted cryptography and its ground truth.
+2. A [scanner](docs/scanner.md) that writes a CycloneDX CBOM, and a
+   [coverage table](docs/coverage.md) of what it finds and misses.
+3. A [ranking](docs/prioritisation.md) of what to migrate first, using NIST's dates.
+4. A [hybrid TLS demo](demo/README.md) that refuses classical clients when told to.
+5. A [playbook](docs/playbook.md) with a way back from each step.
 
 **About the scanner:** it is small on purpose. It exists to show the approach
 and to be honest about [what it finds and misses](docs/coverage.md). For a production estate, use an
 established tool such as [CBOMkit](https://github.com/cbomkit/cbomkit) or similar.
+
+## Common questions
+
+**Would longer RSA keys buy us time?**
+No. [NIST's transition schedule](https://csrc.nist.gov/projects/crypto-transitions) gives
+the same last day to every RSA key of 2048 bits or more. Moving to hybrid key exchange
+is the useful work.
+
+**Should we wait for the algorithms NIST is still working on?**
+No. NIST chose HQC as a backup for ML-KEM, not a replacement, and
+[tells organisations to keep migrating](https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption)
+to the 2024 standards.
+
+**Is quantum key distribution an alternative?**
+Not for this work. [NIST says](https://www.nist.gov/cybersecurity-and-privacy/what-quantum-cryptography)
+that such systems still have technological and theoretical loopholes. Post-quantum
+algorithms run on ordinary computers.
+
+**Will hybrid key exchange slow our services down?**
+It adds 2,272 bytes to each new connection and nothing to the data sent afterwards. The
+kit checks that size but has not measured speed, so measure it on your own service. The
+sizes come from [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final).
+
+**A supplier says its product is "quantum-safe". What should we ask for?**
+Ask which algorithm it uses, where, and whether it refuses classical connections. If you
+need validated cryptography, look for the product's certificate in
+[NIST's list of validated modules](https://csrc.nist.gov/projects/cryptographic-module-validation-program/validated-modules).
+A certificate covers the module, not how the product is set up.
 
 ## Ground rules
 
@@ -66,6 +89,8 @@ established tool such as [CBOMkit](https://github.com/cbomkit/cbomkit) or simila
 | Rolling back from the strict policy restores the clients it cut off, and keeps hybrid for the rest | Tested on every pull request, for the demo server. The approvals and end dates in the playbook are a process and are not tested | [docs/playbook.md](docs/playbook.md), [tests/test_tls_demo.py](tests/test_tls_demo.py) |
 | Cited sections exist and carry the title given | Checked against the documents on every pull request. Whether our reading of them is right is not something a test can show | [docs/crosswalk.md](docs/crosswalk.md), [tools/crosswalk.py](tools/crosswalk.py) |
 | The kit meets a standard or control | **Not claimed.** The crosswalk shows how parts relate, not compliance | [docs/crosswalk.md](docs/crosswalk.md) |
+| The common questions are at most five, short and linked to a source | Tested on every pull request. That each source says what we claim was checked by reading, not by a test | [tests/test_repo_policy.py](tests/test_repo_policy.py) |
+| The demo guide works as written | Every command under "Run" is run on every pull request, and its output compared. The set-up steps are not run as written | [docs/demo-guide.md](docs/demo-guide.md), [tests/test_demo_guide.py](tests/test_demo_guide.py) |
 | Authentication is post-quantum | **No.** The demo's certificate is classical, and a test confirms it | [demo/README.md](demo/README.md) |
 | The repository contains no home-made cryptography | Guarded, not proven. The check covers Python and a short list of signs | [tools/no_homemade_crypto.py](tools/no_homemade_crypto.py) |
 | Dependabot waits 7 days before proposing a version | Setting is checked; Dependabot's behaviour is not tested. Security updates do not wait | [.github/dependabot.yml](.github/dependabot.yml) |
@@ -104,7 +129,7 @@ tools/gitleaks_selftest.sh .venv/bin/gitleaks && gitleaks git --redact .
 | [demo/](demo) | Hybrid TLS demo and its policy files |
 | [examples/](examples) | An example description of the systems to rank |
 | [estate/](estate) | Sample estate with planted cryptography and its ground truth |
-| [docs/](docs) | Threat model, decision records, playbook, crosswalk, scanner and ranking guides, coverage, sources and the going-public checklist |
+| [docs/](docs) | Brief, demo guide, threat model, decision records, playbook, crosswalk, scanner and ranking guides, coverage, sources and the going-public checklist |
 | [requirements/](requirements) | Pinned and hashed Python packages |
 | [src/](src) | The scanner and the ranking |
 | [tests/](tests) | Tests |
@@ -119,6 +144,10 @@ tools/gitleaks_selftest.sh .venv/bin/gitleaks && gitleaks git --redact .
 - **Reviewed by a second AI.** A separate Claude session reviewed each step
   before merge. It is the same family of model, so this is a second look, not an
   independent audit.
+
+[The longer version](docs/how-this-was-built.md) covers the rules for proof and what has
+not happened. [Lessons learned](docs/lessons-learned.md) covers what went differently
+from expected.
 
 Nothing here should be believed because of who wrote it. The repository contains
 no independent human audit.

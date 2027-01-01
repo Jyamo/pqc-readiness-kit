@@ -1,7 +1,6 @@
 # Going public
 
-The repository stays private until the hybrid TLS demo is merged and the
-maintainer decides to publish it. These controls are in the repository already
+The repository stays private until the maintainer decides to publish it. These controls are in the repository already
 but are **not active until public**, because GitHub does not offer them on this
 private repository.
 

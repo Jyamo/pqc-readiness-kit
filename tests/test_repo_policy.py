@@ -149,3 +149,23 @@ def test_listed_standard_passes():
 )
 def test_threat_states_must_match_their_evidence(row, ok):
     assert (repo_policy.check_threat_model(row) == []) is ok
+
+
+ANSWER = "No. It does not.\nSee [NIST](https://csrc.nist.gov/x).\n\n"
+
+
+@pytest.mark.parametrize(
+    ("questions", "problem"),
+    [
+        (f"**Is it?**\n{ANSWER}", None),
+        (f"**Is it?**\n{ANSWER}" * 6, "6 questions"),
+        ("", "0 questions"),
+        ("**Is it?**\nNot by\n[NIST](https://csrc.nist.gov/x).\n", "1 sentences"),
+        ("**Is it?**\nNo. One. Two. Three.\n[T](tests/t.py)\n", "4 sentences"),
+        ("**Is it?**\nNo. It is not.\n", "links to no primary source"),
+        ("**Is it?**\nNo. See\n[a blog](https://example.org/).\nIt is not.\n", "links to no"),
+    ],
+)
+def test_common_questions_are_few_short_and_sourced(questions, problem):
+    found = repo_policy.check_questions(f"## Common questions\n\n{questions}\n## Next\n")
+    assert (problem is None and not found) or problem in " ".join(found)
