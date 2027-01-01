@@ -7,30 +7,30 @@ says what was on when it was last checked, and how that was checked.
 
 | Control | Where it is defined | State | How it was checked |
 |---|---|---|---|
-| Branch ruleset | [.github/rulesets/main.json](../.github/rulesets/main.json) | On, **except the CodeQL rule** | The live ruleset was compared with the file |
+| Branch ruleset | [.github/rulesets/main.json](../.github/rulesets/main.json) | On | The live ruleset was compared with the file, and they match |
 | Private vulnerability reporting | GitHub settings, [SECURITY.md](../SECURITY.md) | On | Read from GitHub's API. The form was not opened from another account |
 | Secret scanning and push protection | GitHub settings | On | Read from GitHub's API. No fake secret was pushed |
-| CodeQL | [.github/workflows/codeql.yml](../.github/workflows/codeql.yml) | Runs on pull requests, on `main` and weekly | Its first run was on a pull request |
-| OpenSSF Scorecard | [.github/workflows/scorecard.yml](../.github/workflows/scorecard.yml) | Runs on `main` and weekly | Not yet. It had not run by this date |
+| CodeQL | [.github/workflows/codeql.yml](../.github/workflows/codeql.yml) | Runs on pull requests, on `main` and weekly | It has run on a pull request and on `main` |
+| OpenSSF Scorecard | [.github/workflows/scorecard.yml](../.github/workflows/scorecard.yml) | Runs on `main` and weekly | It has run on `main` |
 
-**Until the CodeQL rule is added, a CodeQL alert does not block a merge.** Everything
-else in the file applies: changes go through a pull request, the gate must be green,
-commits must be signed, and nobody can bypass the rules.
+Changes to `main` go through a pull request. The gate must be green, commits must be
+signed, and nobody can bypass the rules. A CodeQL alert blocks a merge if it is an error
+or a security alert rated high or above. **No pull request with a real alert has tested
+that.**
 
-## Still to do
+If [main.json](../.github/rulesets/main.json) changes, GitHub does not notice. Send the
+file again:
 
-1. Add the CodeQL rule by sending the file again. Do it once CodeQL has reported on
-   `main`:
+```bash
+id=$(gh api repos/Jyamo/pqc-readiness-kit/rulesets --jq '.[] | select(.name == "main").id')
+gh api --method PUT "repos/Jyamo/pqc-readiness-kit/rulesets/$id" --input .github/rulesets/main.json
+```
 
-   ```bash
-   id=$(gh api repos/Jyamo/pqc-readiness-kit/rulesets --jq '.[] | select(.name == "main").id')
-   gh api --method PUT "repos/Jyamo/pqc-readiness-kit/rulesets/$id" --input .github/rulesets/main.json
-   ```
+## Still to check
 
-2. Check that the link in [SECURITY.md](../SECURITY.md) opens a report form when signed
-   in with a different account.
-3. Check that the Scorecard badge in the README shows a score.
-4. After a week, check that the scheduled CodeQL and Scorecard runs happened.
+1. The link in [SECURITY.md](../SECURITY.md) opens a report form when signed in with a
+   different account.
+2. The weekly CodeQL and Scorecard runs happen on schedule.
 
 ## Setting the controls up on a copy
 
