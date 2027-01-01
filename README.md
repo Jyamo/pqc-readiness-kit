@@ -94,7 +94,7 @@ A certificate covers the module, not how the product is set up.
 | Authentication is post-quantum | **No.** The demo's certificate is classical, and a test confirms it | [demo/README.md](demo/README.md) |
 | The repository contains no home-made cryptography | Guarded, not proven. The check covers Python and a short list of signs | [tools/no_homemade_crypto.py](tools/no_homemade_crypto.py) |
 | Dependabot waits 7 days before proposing a version | Setting is checked; Dependabot's behaviour is not tested. Security updates do not wait | [.github/dependabot.yml](.github/dependabot.yml) |
-| CodeQL and OpenSSF Scorecard run | CodeQL on every pull request, Scorecard on `main` and weekly. The badges show the latest results. **A CodeQL alert does not block a merge yet** | [docs/repository-controls.md](docs/repository-controls.md) |
+| CodeQL and OpenSSF Scorecard run | CodeQL on every pull request, Scorecard on `main` and weekly. The badges show the latest results. The branch ruleset blocks a merge on a serious CodeQL alert. This is not tested with a pull request that raises a real CodeQL alert | [docs/repository-controls.md](docs/repository-controls.md) |
 | The branch ruleset, private reporting and secret scanning are on | Read from GitHub's settings on January 1, 2027. CI does not check this | [docs/repository-controls.md](docs/repository-controls.md) |
 
 ## Run the checks
